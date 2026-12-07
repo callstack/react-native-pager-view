@@ -111,6 +111,16 @@ final class PagerViewProvider: UIView, RNCPagerViewProviding {
     hostingController?.view.setNeedsLayout()
   }
 
+  override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+    super.traitCollectionDidChange(previousTraitCollection)
+    guard traitCollection.userInterfaceStyle != previousTraitCollection?.userInterfaceStyle else {
+      return
+    }
+    hostingController?.children.forEach {
+      ($0 as? PageChildViewController)?.followPagerUserInterfaceStyle()
+    }
+  }
+
   func goTo(index: Int, animation: PagerPageAnimation) {
     if animation != .none && hasPresentedViewController() {
       // A native-stack modal can begin its dismissal in the same JavaScript
