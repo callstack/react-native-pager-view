@@ -85,8 +85,13 @@ class PageChildViewController: UIViewController {
   /// does not update it when the appearance changes, so dynamic colors inside
   /// the page keep resolving for the old style. Replace the pinned style with
   /// the pager's own, keeping the other traits SwiftUI set.
+  ///
+  /// Skips a page whose view is not loaded: reading `view` would load it, and
+  /// `viewDidLoad` takes the page view from whichever controller hosts it now.
+  /// `viewIsAppearing` covers that page once it loads.
   func followPagerUserInterfaceStyle() {
-    guard let parent,
+    guard isViewLoaded,
+          let parent,
           let pinned = parent.overrideTraitCollection(forChild: self),
           pinned.userInterfaceStyle != .unspecified,
           let style = enclosingPagerView()?.traitCollection.userInterfaceStyle,
