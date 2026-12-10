@@ -23,6 +23,9 @@ class PagerScrollDelegate: NSObject, UIScrollViewDelegate, UICollectionViewDeleg
   /// The page the selection names, counted physically, so a slide that ends
   /// between pages has somewhere to go.
   var selectedPage: (() -> Int)?
+  /// Whether the pages run right to left. The content offset then counts them
+  /// from the last page, while `onPageScroll` counts them in reading order.
+  var isRightToLeft: (() -> Bool)?
   /// The watch on a slide that ended between pages, while one runs.
   private var strandWatch: StrandWatch?
   /// Set while the idle report of a slide that ended between pages is held
@@ -61,7 +64,7 @@ class PagerScrollDelegate: NSObject, UIScrollViewDelegate, UICollectionViewDeleg
   
   func scrollViewDidScroll(_ scrollView: UIScrollView) {
     let pageSize = scrollView.frame.width
-    let contentOffset = scrollView.contentOffset.x
+    let contentOffset = readingOffset(in: scrollView)
 
     guard pageSize > 0 else { return }
     
@@ -83,7 +86,8 @@ class PagerScrollDelegate: NSObject, UIScrollViewDelegate, UICollectionViewDeleg
   /// first, clearing any residual floating-point offset from the scroll
   /// animation.
   private func emitIdle(_ scrollView: UIScrollView?, cleanOffset: Bool) {
-    if cleanOffset, let scrollView, let (page, _) = nearestPage(in: scrollView) {
+    if cleanOffset, let scrollView, let (_, pageSize) = nearestPage(in: scrollView) {
+      let page = Int(round(readingOffset(in: scrollView) / pageSize))
       delegate?.onPageScroll(position: page, offset: 0)
     }
 
@@ -131,6 +135,17 @@ class PagerScrollDelegate: NSObject, UIScrollViewDelegate, UICollectionViewDeleg
   private func isOnPageBoundary(_ scrollView: UIScrollView, pageSize: CGFloat) -> Bool {
     let offsetInPage = abs(scrollView.contentOffset.x.truncatingRemainder(dividingBy: pageSize))
     return offsetInPage < 1 || pageSize - offsetInPage < 1
+  }
+
+  /// The content offset measured from the first page, which a right-to-left
+  /// layout puts at the right end of the content. Past the first page it is
+  /// negative, and past the last page it is larger than the last page's.
+  private func readingOffset(in scrollView: UIScrollView) -> CGFloat {
+    guard isRightToLeft?() == true else {
+      return scrollView.contentOffset.x
+    }
+    let lastPageOffset = max(scrollView.contentSize.width - scrollView.frame.width, 0)
+    return lastPageOffset - scrollView.contentOffset.x
   }
 
   /// The page the scroll view is closest to and the page size it was measured

@@ -58,6 +58,33 @@ for (const direction of ['ltr', 'rtl'] as const) {
         ).toBeVisible();
       }
     );
+
+    // onPageScroll counts the pages in reading order in both directions.
+    test(
+      `scroll setPage passes the pages in between, direct setPage does not (${direction})`,
+      options,
+      async ({ device, app, screen, platform }) => {
+        await openSetPageAnimation(device, app, screen, direction);
+        const passed = screen.getByTestId('set-page-animation-passed');
+
+        await screen.getByTestId('set-page-animation-scroll-last').tap();
+        await expect(
+          screen.getByTestId('set-page-animation-events')
+        ).toHaveText(slideEvents(platform, 7));
+        // From the start, unlike a jump to three pages short of the target. A
+        // page can pass between two onPageScroll events, so how many are
+        // reported depends on the frame rate; the first one being next to the
+        // current page is the point.
+        await expect(passed).toHaveText(/^passed: [12](,\d)*,6$/);
+
+        await screen.getByTestId('set-page-animation-direct-first').tap();
+        await expect(
+          screen.getByTestId('set-page-animation-events')
+        ).toHaveText(slideEvents(platform, 0));
+        // At most the target's neighbour, which the slide starts from.
+        await expect(passed).toHaveText(/passed: (none|1)$/);
+      }
+    );
   });
 }
 
@@ -80,30 +107,5 @@ test(
       'selected:6'
     );
     await expect(screen.getByTestId('set-page-animation-page-6')).toBeVisible();
-  }
-);
-
-test(
-  'scroll setPage passes the pages in between, direct setPage does not',
-  options,
-  async ({ device, app, screen, platform }) => {
-    await openSetPageAnimation(device, app, screen);
-    const passed = screen.getByTestId('set-page-animation-passed');
-
-    await screen.getByTestId('set-page-animation-scroll-last').tap();
-    await expect(screen.getByTestId('set-page-animation-events')).toHaveText(
-      slideEvents(platform, 7)
-    );
-    // From the start, unlike a jump to three pages short of the target. A page
-    // can pass between two onPageScroll events, so how many are reported depends
-    // on the frame rate; the first one being next to the current page is the point.
-    await expect(passed).toHaveText(/^passed: [12](,\d)*,6$/);
-
-    await screen.getByTestId('set-page-animation-direct-first').tap();
-    await expect(screen.getByTestId('set-page-animation-events')).toHaveText(
-      slideEvents(platform, 0)
-    );
-    // At most the target's neighbour, which the slide starts from.
-    await expect(passed).toHaveText(/passed: (none|1)$/);
   }
 );
