@@ -42,7 +42,7 @@ basic pager tests, and `bun run list` prints every test without running it.
 
 ### Software keyboard on iOS
 
-The keyboard tests (`issue-1096-keyboard-shrink` and `issue-1154-page-change-focus`) need the simulator to show its own keyboard. A device that has seen a Mac keyboard once shows none again, across boots, and `Simulator.app`'s `ConnectHardwareKeyboard` preference does not reach a device the engine booted itself. Clear the device's own two flags, on every booted device, after building and before the run, since a build and launch can set them again:
+The keyboard tests (`issue-1096-keyboard-shrink`, `issue-1154-page-change-focus` and `issue-1223-slide-during-resize`) need the simulator to show its own keyboard. A device that has seen a Mac keyboard once shows none again, across boots, and `Simulator.app`'s `ConnectHardwareKeyboard` preference does not reach a device the engine booted itself. Clear the device's own two flags, on every booted device, after building and before the run, since a build and launch can set them again:
 
 ```bash
 for udid in $(xcrun simctl list devices booted | grep -Eo '[0-9A-F-]{36}'); do

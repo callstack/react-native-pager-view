@@ -17,6 +17,7 @@ final class PagerViewProvider: UIView, RNCPagerViewProviding {
   private var hostingController: UIHostingController<PagerView>?
   private var isParentViewControllerSyncScheduled = false
   private var props = PagerViewProps()
+  private var pageLength: CGFloat = 0
 
   var scrollEnabled: Bool = true {
     didSet {
@@ -73,6 +74,9 @@ final class PagerViewProvider: UIView, RNCPagerViewProviding {
 
   override func didMoveToWindow() {
     super.didMoveToWindow()
+    // A slide cannot finish off screen, so the scroll that settles the pager
+    // when it comes back has to go through.
+    props.collectionView?.runningSlide = nil
     if window != nil {
       setupView()
     } else {
@@ -98,6 +102,13 @@ final class PagerViewProvider: UIView, RNCPagerViewProviding {
   }
 
   override func layoutSubviews() {
+    // A new page length moves every page, so a slide is left heading for where
+    // its page used to be.
+    let newPageLength = orientation == .vertical ? bounds.height : bounds.width
+    if newPageLength != pageLength {
+      pageLength = newPageLength
+      props.collectionView?.runningSlide = nil
+    }
     super.layoutSubviews()
     if window != nil {
       setupView()
@@ -191,6 +202,7 @@ final class PagerViewProvider: UIView, RNCPagerViewProviding {
         delegate?.onPageSelected(position: index)
       }
     }
+    props.collectionView?.isJumpPending = animation == .none
     switch animation {
     case .none:
       props.currentPage = index
