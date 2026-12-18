@@ -284,7 +284,10 @@ private extension PagerGestureObserver {
         return
       }
       if !animated {
-        if !collectionView.isJumpPending, collectionView.runningSlide?.item == indexPath.item {
+        if !collectionView.isJumpPending,
+           let slide = collectionView.runningSlide,
+           slide.item == indexPath.item,
+           slide.pageLength == collectionView.bounds.width {
           collectionView.runningSlide?.needsSettling = true
           return
         }
@@ -296,7 +299,11 @@ private extension PagerGestureObserver {
       if animated,
          let target = collectionView.animatedScrollTarget,
          abs(target.x - collectionView.contentOffset.x) >= 1 {
-        collectionView.runningSlide = PagerSlide(item: indexPath.item, target: target)
+        collectionView.runningSlide = PagerSlide(
+          item: indexPath.item,
+          target: target,
+          pageLength: collectionView.bounds.width
+        )
       }
     }
 
@@ -313,6 +320,9 @@ private extension PagerGestureObserver {
 struct PagerSlide {
   let item: Int
   let target: CGPoint
+  /// The page length `target` was worked out from. SwiftUI can animate to a new
+  /// one after the slide has started.
+  let pageLength: CGFloat
   /// Set when a scroll to the same page was held back while the slide runs.
   var needsSettling = false
 }

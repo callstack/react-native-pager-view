@@ -102,7 +102,7 @@ class PagerViewProps: ObservableObject {
     let slides = animated && abs(collectionView.contentOffset.x - target.x) >= 1
     collectionView.setContentOffset(target, animated: slides)
     if slides {
-      collectionView.runningSlide = PagerSlide(item: page, target: target)
+      collectionView.runningSlide = PagerSlide(item: page, target: target, pageLength: pageSize)
     }
   }
 
