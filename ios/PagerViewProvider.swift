@@ -66,6 +66,8 @@ final class PagerViewProvider: UIView, RNCPagerViewProviding {
     guard index >= 0 && index <= props.children.count else {
       return
     }
+    // Pages that change during a slide are carried along with it, which can
+    // leave the pager a page too far.
     props.collectionView?.cutRunningSlideShort()
     props.children.insert(IdentifiablePlatformView(child), at: index)
   }
@@ -80,9 +82,6 @@ final class PagerViewProvider: UIView, RNCPagerViewProviding {
 
   override func didMoveToWindow() {
     super.didMoveToWindow()
-    // A slide cannot finish off screen, so the scroll that settles the pager
-    // when it comes back has to go through.
-    props.collectionView?.runningSlide = nil
     if window != nil {
       setupView()
     } else {
@@ -91,6 +90,9 @@ final class PagerViewProvider: UIView, RNCPagerViewProviding {
   }
 
   override func willMove(toWindow newWindow: UIWindow?) {
+    // UIKit ends a slide that leaves its window and reports the page it came
+    // from as the one the pager rests on.
+    props.collectionView?.cutRunningSlideShort()
     super.willMove(toWindow: newWindow)
     if newWindow != nil {
       updateParentViewController(to: reactViewController())
@@ -209,6 +211,11 @@ final class PagerViewProvider: UIView, RNCPagerViewProviding {
       }
     }
     props.collectionView?.isJumpPending = animation == .none
+    // TabView scrolls to no page that is already the nearest, which a slide past
+    // its middle has reached.
+    if animation == .none, props.collectionView?.runningSlide?.item == index {
+      props.collectionView?.cutRunningSlideShort()
+    }
     switch animation {
     case .none:
       props.currentPage = index

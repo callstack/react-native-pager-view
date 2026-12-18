@@ -359,8 +359,7 @@ extension UIScrollView {
     }
   }
 
-  /// Ends the running slide on its page at once. Pages that change during a
-  /// slide are carried along with it, which can leave the pager a page too far.
+  /// Ends the running slide on its page at once.
   func cutRunningSlideShort() {
     guard let slide = runningSlide else {
       return

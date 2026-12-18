@@ -16,6 +16,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import PagerView, {
   type PagerViewRef,
   type SetPageOptions,
@@ -27,6 +28,7 @@ const PAGE_COLORS = ['#fde2e2', '#e2fde6', '#e2e8fd', '#fdf3e2'];
 type Resize = 'never' | 'together' | 'during' | 'always';
 
 export function Issue1223SlideDuringResizeRepro() {
+  const navigation = useNavigation<any>();
   const pager = useRef<PagerViewRef>(null);
   const page = useRef(0);
   // Counted in refs: a state update on every scroll event would re-render the
@@ -36,7 +38,9 @@ export function Issue1223SlideDuringResizeRepro() {
   const resizes = useRef(0);
   const resizesLeft = useRef(0);
   const resizesOnEveryMove = useRef(false);
+  // Run once the slide has come this far.
   const onceMoving = useRef<(() => void) | null>(null);
+  const movesFrom = useRef(0);
   const selected = useRef<number[]>([]);
   const [status, setStatus] = useState('Ready');
   const [isTall, setIsTall] = useState(false);
@@ -63,6 +67,7 @@ export function Issue1223SlideDuringResizeRepro() {
     animation: SetPageOptions['animation'] = 'scroll'
   ) => {
     onceMoving.current = null;
+    movesFrom.current = 0;
     moves.current = 0;
     resizes.current = 0;
     selected.current = [];
@@ -122,8 +127,33 @@ export function Issue1223SlideDuringResizeRepro() {
           title="Next, then jump"
           onPress={() => {
             go(1, 'never');
-            onceMoving.current = () =>
+            // Counted from here, so a jump that is ignored shows the rest of
+            // the slide.
+            onceMoving.current = () => {
+              moves.current = 0;
               pager.current?.setPageWithoutAnimation(page.current);
+            };
+          }}
+        />
+        <Button
+          testID="issue-1223-jump-late"
+          title="Next, jump late"
+          onPress={() => {
+            go(1, 'never');
+            onceMoving.current = () => {
+              moves.current = 0;
+              pager.current?.setPageWithoutAnimation(page.current);
+            };
+            movesFrom.current = 0.5;
+          }}
+        />
+        <Button
+          testID="issue-1223-leave"
+          title="Next, then leave"
+          onPress={() => {
+            go(1, 'never');
+            onceMoving.current = () =>
+              navigation.navigate('Issue #1250 Page Selected Timing Repro');
           }}
         />
         <Button
@@ -164,8 +194,11 @@ export function Issue1223SlideDuringResizeRepro() {
             return;
           }
           moves.current += 1;
-          onceMoving.current?.();
-          onceMoving.current = null;
+          const run = onceMoving.current;
+          if (run && e.nativeEvent.offset > movesFrom.current) {
+            onceMoving.current = null;
+            run();
+          }
           if (resizesOnEveryMove.current) {
             setIsTall((current) => !current);
           }
