@@ -100,3 +100,28 @@ test(
     await expect(screen.getByTestId('issue-1223-page-1')).toBeVisible();
   }
 );
+
+test(
+  'a layout direction that changes during a slide still lands on its page',
+  options,
+  async ({ device, app, screen }) => {
+    await openRepro(device, app, screen);
+    await screen.getByTestId('issue-1223-mirror').tap();
+    // onPageScroll counts from the left, where page 1 of four is now the third.
+    await expect(screen.getByTestId('issue-1223-status')).toHaveText(
+      /^Selected: 1 \| At: 2 \|/
+    );
+  }
+);
+
+test(
+  'a page replaced during a slide still lands on its page',
+  options,
+  async ({ device, app, screen }) => {
+    await openRepro(device, app, screen);
+    await screen.getByTestId('issue-1223-replace').tap();
+    await expect(screen.getByTestId('issue-1223-status')).toHaveText(
+      /^Selected: 1 \| At: 1 \|/
+    );
+  }
+);

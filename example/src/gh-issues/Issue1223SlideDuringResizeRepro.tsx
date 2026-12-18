@@ -36,10 +36,12 @@ export function Issue1223SlideDuringResizeRepro() {
   const resizes = useRef(0);
   const resizesLeft = useRef(0);
   const resizesOnEveryMove = useRef(false);
-  const jumpsOnceMoving = useRef(false);
+  const onceMoving = useRef<(() => void) | null>(null);
   const selected = useRef<number[]>([]);
   const [status, setStatus] = useState('Ready');
   const [isTall, setIsTall] = useState(false);
+  const [isMirrored, setIsMirrored] = useState(false);
+  const [isReplaced, setIsReplaced] = useState(false);
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
 
   useEffect(() => {
@@ -60,7 +62,7 @@ export function Issue1223SlideDuringResizeRepro() {
     resize: Resize,
     animation: SetPageOptions['animation'] = 'scroll'
   ) => {
-    jumpsOnceMoving.current = false;
+    onceMoving.current = null;
     moves.current = 0;
     resizes.current = 0;
     selected.current = [];
@@ -120,7 +122,27 @@ export function Issue1223SlideDuringResizeRepro() {
           title="Next, then jump"
           onPress={() => {
             go(1, 'never');
-            jumpsOnceMoving.current = true;
+            onceMoving.current = () =>
+              pager.current?.setPageWithoutAnimation(page.current);
+          }}
+        />
+        <Button
+          testID="issue-1223-mirror"
+          title="Next, then mirror"
+          onPress={() => {
+            go(1, 'never');
+            onceMoving.current = () => setIsMirrored((current) => !current);
+          }}
+        />
+        <Button
+          testID="issue-1223-replace"
+          title="Next, then replace"
+          onPress={() => {
+            go(1, 'never');
+            onceMoving.current = () => {
+              setIsReplaced((current) => !current);
+              setIsTall((current) => !current);
+            };
           }}
         />
       </View>
@@ -128,6 +150,7 @@ export function Issue1223SlideDuringResizeRepro() {
       <PagerView
         ref={pager}
         style={styles.pager}
+        layoutDirection={isMirrored ? 'rtl' : 'ltr'}
         onLayout={() => {
           resizes.current += 1;
         }}
@@ -141,10 +164,8 @@ export function Issue1223SlideDuringResizeRepro() {
             return;
           }
           moves.current += 1;
-          if (jumpsOnceMoving.current) {
-            jumpsOnceMoving.current = false;
-            pager.current?.setPageWithoutAnimation(page.current);
-          }
+          onceMoving.current?.();
+          onceMoving.current = null;
           if (resizesOnEveryMove.current) {
             setIsTall((current) => !current);
           }
@@ -155,7 +176,7 @@ export function Issue1223SlideDuringResizeRepro() {
           }
         }}
         onPageScrollStateChanged={(e) => {
-          jumpsOnceMoving.current = false;
+          onceMoving.current = null;
           if (e.nativeEvent.pageScrollState === 'idle') {
             setStatus(
               `Selected: ${selected.current.join(',')} | At: ${
@@ -167,7 +188,7 @@ export function Issue1223SlideDuringResizeRepro() {
       >
         {PAGES.map((label, i) => (
           <View
-            key={label}
+            key={i === 1 && isReplaced ? `${label} replaced` : label}
             testID={`issue-1223-page-${i}`}
             style={[styles.page, { backgroundColor: PAGE_COLORS[i] }]}
           >

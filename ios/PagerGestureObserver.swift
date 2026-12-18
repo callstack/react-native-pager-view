@@ -349,6 +349,16 @@ extension UIScrollView {
     }
   }
 
+  /// Ends the running slide on its page at once. Pages that change during a
+  /// slide are carried along with it, which can leave the pager a page too far.
+  func cutRunningSlideShort() {
+    guard let slide = runningSlide else {
+      return
+    }
+    runningSlide = nil
+    setContentOffset(slide.target, animated: false)
+  }
+
   /// The offset the last animated `setContentOffset` headed for. Only the
   /// pager's runtime subclass records it, see `PagerGestureObserver`.
   var animatedScrollTarget: CGPoint? {

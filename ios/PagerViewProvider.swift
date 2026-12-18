@@ -45,6 +45,10 @@ final class PagerViewProvider: UIView, RNCPagerViewProviding {
   var layoutDirection: PagerLayoutDirection = .ltr {
     didSet {
       props.layoutDirection = layoutDirection
+      // The other direction mirrors every page, as a new length moves it.
+      if layoutDirection != oldValue {
+        props.collectionView?.runningSlide = nil
+      }
     }
   }
   var orientation: UICollectionView.ScrollDirection = .horizontal {
@@ -62,6 +66,7 @@ final class PagerViewProvider: UIView, RNCPagerViewProviding {
     guard index >= 0 && index <= props.children.count else {
       return
     }
+    props.collectionView?.cutRunningSlideShort()
     props.children.insert(IdentifiablePlatformView(child), at: index)
   }
 
@@ -69,6 +74,7 @@ final class PagerViewProvider: UIView, RNCPagerViewProviding {
     guard index >= 0 && index < props.children.count else {
       return
     }
+    props.collectionView?.cutRunningSlideShort()
     props.children.remove(at: index)
   }
 
