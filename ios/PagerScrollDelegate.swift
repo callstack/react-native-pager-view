@@ -140,11 +140,18 @@ class PagerScrollDelegate: NSObject, UIScrollViewDelegate, UICollectionViewDeleg
   /// The content offset measured from the first page, which a right-to-left
   /// layout puts at the right end of the content. Past the first page it is
   /// negative, and past the last page it is larger than the last page's.
+  /// The last page's offset is a whole number of pages, measured in the same
+  /// page size the rest of this file divides by.
   private func readingOffset(in scrollView: UIScrollView) -> CGFloat {
     guard isRightToLeft?() == true else {
       return scrollView.contentOffset.x
     }
-    let lastPageOffset = max(scrollView.contentSize.width - scrollView.frame.width, 0)
+    let pageSize = scrollView.frame.width
+    guard pageSize > 0 else {
+      return scrollView.contentOffset.x
+    }
+    let pageCount = (scrollView.contentSize.width / pageSize).rounded()
+    let lastPageOffset = max(pageCount - 1, 0) * pageSize
     return lastPageOffset - scrollView.contentOffset.x
   }
 
