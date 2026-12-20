@@ -127,7 +127,11 @@ final class PagerViewProvider: UIView, RNCPagerViewProviding {
   // Exposing the page directly bypasses TabView's own handling of the
   // VoiceOver three-finger swipe, so change the page here.
   override func accessibilityScroll(_ direction: UIAccessibilityScrollDirection) -> Bool {
-    guard scrollEnabled, let step = pageStep(for: direction) else {
+    // While a modal is presented, `goTo` defers the page change, so the
+    // notifications below would name a page that is not shown yet.
+    guard scrollEnabled,
+          !hasPresentedViewController(),
+          let step = pageStep(for: direction) else {
       return false
     }
     let index = props.currentPage + step
