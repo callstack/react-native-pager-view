@@ -74,10 +74,12 @@ import { Issue1196SetPageAfterAddRepro } from './gh-issues/Issue1196SetPageAfter
 import { Issue1199ScrollStateRepro } from './gh-issues/Issue1199ScrollStateRepro';
 import { Issue1202BlankPageRepro } from './gh-issues/Issue1202BlankPageRepro';
 import { Issue1205DiagonalSwipeRepro } from './gh-issues/Issue1205DiagonalSwipeRepro';
+import { Issue1223SlideDuringResizeRepro } from './gh-issues/Issue1223SlideDuringResizeRepro';
 import { Issue1229TextInputCursorRepro } from './gh-issues/Issue1229TextInputCursorRepro';
 import { Issue1230PagerBetweenPagesRepro } from './gh-issues/Issue1230PagerBetweenPagesRepro';
 import { Issue1248ClippedTextScrollRepro } from './gh-issues/Issue1248ClippedTextScrollRepro';
 import { Issue1250PageSelectedTimingRepro } from './gh-issues/Issue1250PageSelectedTimingRepro';
+import { Issue1272AppearanceChangeRepro } from './gh-issues/Issue1272AppearanceChangeRepro';
 import { Issue219EmptyPagerRepro } from './gh-issues/Issue219EmptyPagerRepro';
 import { Issue424SwipeCancelsPressRepro } from './gh-issues/Issue424SwipeCancelsPressRepro';
 import { Issue965PagesBeforeCurrentRepro } from './gh-issues/Issue965PagesBeforeCurrentRepro';
@@ -249,6 +251,10 @@ const sections: { title: string; data: Example[] }[] = [
         name: 'Issue #1205 Diagonal Swipe Repro',
       },
       {
+        component: Issue1223SlideDuringResizeRepro,
+        name: 'Issue #1223 Slide During Resize Repro',
+      },
+      {
         component: Issue1229TextInputCursorRepro,
         name: 'Issue #1229 TextInput Cursor Repro',
       },
@@ -263,6 +269,10 @@ const sections: { title: string; data: Example[] }[] = [
       {
         component: Issue1250PageSelectedTimingRepro,
         name: 'Issue #1250 Page Selected Timing Repro',
+      },
+      {
+        component: Issue1272AppearanceChangeRepro,
+        name: 'Issue #1272 Appearance Change Repro',
       },
       {
         component: Issue219EmptyPagerRepro,

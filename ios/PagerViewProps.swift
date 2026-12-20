@@ -99,10 +99,11 @@ class PagerViewProps: ObservableObject {
     }
     // An animated scroll to the offset already shown does nothing and leaves
     // the old slide running, so a slide crossing the page exactly is stopped.
-    collectionView.setContentOffset(
-      target,
-      animated: animated && abs(collectionView.contentOffset.x - target.x) >= 1
-    )
+    let slides = animated && abs(collectionView.contentOffset.x - target.x) >= 1
+    collectionView.setContentOffset(target, animated: slides)
+    if slides {
+      collectionView.runningSlide = PagerSlide(item: page, target: target, pageLength: pageSize)
+    }
   }
 
   /// The page the selection names, held inside the pages that exist. Nothing
