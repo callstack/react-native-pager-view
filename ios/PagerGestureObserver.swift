@@ -196,6 +196,7 @@ private extension PagerGestureObserver {
     if #available(iOS 16, *) {
       addRevealOverride(to: subclass, from: currentClass)
       addScrollTargetRecorder(to: subclass, from: currentClass)
+      addSlideProtection(to: subclass, from: currentClass)
     }
 
     objc_registerClassPair(subclass)
@@ -242,6 +243,11 @@ private extension PagerGestureObserver {
 
     let override: @convention(block) (AnyObject, CGPoint, Bool) -> Void = { object, offset, animated in
       if let scrollView = object as? UIScrollView {
+        // Any other scroll takes the pager over from the slide. UIKit reports
+        // the slide's end from inside the call below.
+        if let slide = scrollView.runningSlide, abs(slide.target.x - offset.x) >= 1 {
+          scrollView.runningSlide = nil
+        }
         scrollView.animatedScrollTarget = animated ? offset : nil
       }
       superImplementation(object, selector, offset, animated)
@@ -254,11 +260,114 @@ private extension PagerGestureObserver {
       method_getTypeEncoding(method)
     )
   }
+
+  /// `TabView` answers every change of its size by scrolling to the selected
+  /// page without an animation, which ends a slide already on its way there.
+  /// That scroll waits for the slide to end instead. It is still needed then,
+  /// since every resize rounds the position the slide has reached.
+  private static func addSlideProtection(to subclass: AnyClass, from currentClass: AnyClass) {
+    let selector = #selector(UICollectionView.scrollToItem(at:at:animated:))
+
+    guard let method = class_getInstanceMethod(currentClass, selector) else {
+      return
+    }
+
+    typealias ScrollToItem = @convention(c) (
+      AnyObject, Selector, IndexPath, UICollectionView.ScrollPosition, Bool
+    ) -> Void
+    let superImplementation = unsafeBitCast(method_getImplementation(method), to: ScrollToItem.self)
+
+    let override: @convention(block) (
+      AnyObject, IndexPath, UICollectionView.ScrollPosition, Bool
+    ) -> Void = { object, indexPath, position, animated in
+      guard let collectionView = object as? UICollectionView else {
+        return
+      }
+      if !animated {
+        if !collectionView.isJumpPending,
+           let slide = collectionView.runningSlide,
+           slide.item == indexPath.item,
+           slide.pageLength == collectionView.bounds.width {
+          collectionView.runningSlide?.needsSettling = true
+          return
+        }
+        collectionView.isJumpPending = false
+      }
+      collectionView.runningSlide = nil
+      superImplementation(object, selector, indexPath, position, animated)
+      // UIKit starts nothing, and reports no end, for an offset already shown.
+      if animated,
+         let target = collectionView.animatedScrollTarget,
+         abs(target.x - collectionView.contentOffset.x) >= 1 {
+        collectionView.runningSlide = PagerSlide(
+          item: indexPath.item,
+          target: target,
+          pageLength: collectionView.bounds.width
+        )
+      }
+    }
+
+    class_addMethod(
+      subclass,
+      selector,
+      imp_implementationWithBlock(override),
+      method_getTypeEncoding(method)
+    )
+  }
 }
 
+/// A slide on its way to a page.
+struct PagerSlide {
+  let item: Int
+  let target: CGPoint
+  /// The page length `target` was worked out from. SwiftUI can animate to a new
+  /// one after the slide has started.
+  let pageLength: CGFloat
+  /// Set when a scroll to the same page was held back while the slide runs.
+  var needsSettling = false
+}
+
+private var runningSlideKey: UInt8 = 0
+private var isJumpPendingKey: UInt8 = 0
 private var animatedScrollTargetKey: UInt8 = 0
 
 extension UIScrollView {
+  /// The slide that is running, or nil when none is. Whatever ends a slide has
+  /// to clear it, or the scroll that settles the pager is held back for good.
+  var runningSlide: PagerSlide? {
+    get { objc_getAssociatedObject(self, &runningSlideKey) as? PagerSlide }
+    set { objc_setAssociatedObject(self, &runningSlideKey, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC) }
+  }
+
+  /// Set by a command that asks for no animation, so that the scroll it leads
+  /// to is not taken for the answer to a resize.
+  var isJumpPending: Bool {
+    get { objc_getAssociatedObject(self, &isJumpPendingKey) as? Bool ?? false }
+    set { objc_setAssociatedObject(self, &isJumpPendingKey, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC) }
+  }
+
+  /// Ends the running slide, with the scroll it held back. Resizes leave a slide
+  /// a point or two off its page. One that ended further away was cut short, and
+  /// is animated the rest of the way.
+  func finishRunningSlide() {
+    guard let slide = runningSlide else {
+      return
+    }
+    runningSlide = nil
+    if slide.needsSettling {
+      setContentOffset(slide.target, animated: abs(contentOffset.x - slide.target.x) > 4)
+    }
+  }
+
+  /// Ends the running slide on its page at once.
+  func cutRunningSlideShort() {
+    guard let slide = runningSlide else {
+      return
+    }
+    runningSlide = nil
+    setContentOffset(slide.target, animated: false)
+  }
+
   /// The offset the last animated `setContentOffset` headed for. Only the
   /// pager's runtime subclass records it, see `PagerGestureObserver`.
   var animatedScrollTarget: CGPoint? {

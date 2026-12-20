@@ -17,6 +17,7 @@ final class PagerViewProvider: UIView, RNCPagerViewProviding {
   private var hostingController: UIHostingController<PagerView>?
   private var isParentViewControllerSyncScheduled = false
   private var props = PagerViewProps()
+  private var pageLength: CGFloat = 0
 
   var scrollEnabled: Bool = true {
     didSet {
@@ -44,6 +45,10 @@ final class PagerViewProvider: UIView, RNCPagerViewProviding {
   var layoutDirection: PagerLayoutDirection = .ltr {
     didSet {
       props.layoutDirection = layoutDirection
+      // The other direction mirrors every page, as a new length moves it.
+      if layoutDirection != oldValue {
+        props.collectionView?.runningSlide = nil
+      }
     }
   }
   var orientation: UICollectionView.ScrollDirection = .horizontal {
@@ -61,6 +66,9 @@ final class PagerViewProvider: UIView, RNCPagerViewProviding {
     guard index >= 0 && index <= props.children.count else {
       return
     }
+    // Pages that change during a slide are carried along with it, which can
+    // leave the pager a page too far.
+    props.collectionView?.cutRunningSlideShort()
     props.children.insert(IdentifiablePlatformView(child), at: index)
   }
 
@@ -68,6 +76,7 @@ final class PagerViewProvider: UIView, RNCPagerViewProviding {
     guard index >= 0 && index < props.children.count else {
       return
     }
+    props.collectionView?.cutRunningSlideShort()
     props.children.remove(at: index)
   }
 
@@ -81,6 +90,9 @@ final class PagerViewProvider: UIView, RNCPagerViewProviding {
   }
 
   override func willMove(toWindow newWindow: UIWindow?) {
+    // UIKit ends a slide that leaves its window and reports the page it came
+    // from as the one the pager rests on.
+    props.collectionView?.cutRunningSlideShort()
     super.willMove(toWindow: newWindow)
     if newWindow != nil {
       updateParentViewController(to: reactViewController())
@@ -98,6 +110,13 @@ final class PagerViewProvider: UIView, RNCPagerViewProviding {
   }
 
   override func layoutSubviews() {
+    // A new page length moves every page, so a slide is left heading for where
+    // its page used to be.
+    let newPageLength = orientation == .vertical ? bounds.height : bounds.width
+    if newPageLength != pageLength {
+      pageLength = newPageLength
+      props.collectionView?.runningSlide = nil
+    }
     super.layoutSubviews()
     if window != nil {
       setupView()
@@ -200,6 +219,12 @@ final class PagerViewProvider: UIView, RNCPagerViewProviding {
       if !previousTransition.isSliding && index == props.currentPage {
         delegate?.onPageSelected(position: index)
       }
+    }
+    props.collectionView?.isJumpPending = animation == .none
+    // TabView scrolls to no page that is already the nearest, which a slide past
+    // its middle has reached.
+    if animation == .none, props.collectionView?.runningSlide?.item == index {
+      props.collectionView?.cutRunningSlideShort()
     }
     switch animation {
     case .none:
