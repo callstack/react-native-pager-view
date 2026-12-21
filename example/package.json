@@ -5,7 +5,7 @@
   "scripts": {
     "start": "react-native start",
     "pods": "bundle install && cd ios && bundle exec pod install && cd ..",
-    "typescript": "tsc --noEmit",
+    "typescript": "tsrs --noEmit",
     "android": "react-native run-android --appId com.pagerviewexample",
     "ios": "react-native run-ios",
     "visionos": "react-native run-visionos",
@@ -39,7 +39,7 @@
     "@react-native/typescript-config": "0.88.0",
     "@types/react": "^19.2.0",
     "react-native-monorepo-config": "^0.4.0",
-    "typescript": "^7.0.2"
+    "tsrs": "^7.1.0"
   },
   "engines": {
     "node": "^22.13.0 || ^24.3.0 || >=26.0.0"
