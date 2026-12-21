@@ -38,8 +38,7 @@ To run the example app on iOS:
 bun example:ios
 ```
 
-
-Make sure your code passes TypeScript, Prettier and ESLint. Run the following to verify:
+Make sure your code passes tsrs, oxfmt and oxlint. Run the following to verify:
 
 ```sh
 bun typecheck
@@ -59,9 +58,11 @@ Remember to add tests for your change if possible. Run the unit tests by:
 ```sh
 bun test
 ```
+
 To edit the Objective-C files, open `example/ios/PagerViewExample.xcworkspace` in XCode and find the source files at `Pods > Development Pods > react-native-pager-view`.
 
 To edit the Kotlin files, open `example/android` in Android studio and find the source files at `reactnativepagerview` under `Android`.
+
 ### Commit message convention
 
 We follow the [conventional commits specification](https://www.conventionalcommits.org/en) for our commit messages:
@@ -77,9 +78,9 @@ Our pre-commit hooks verify that your commit message matches this format when co
 
 ### Linting and tests
 
-[ESLint](https://eslint.org/), [Prettier](https://prettier.io/), [TypeScript](https://www.typescriptlang.org/)
+[oxlint](https://oxc.rs/docs/guide/usage/linter), [oxfmt](https://oxc.rs/docs/guide/usage/formatter), [tsrs](https://github.com/oxc-project/tsrs)
 
-We use [tsrs](https://github.com/oxc-project/tsrs), a fast Rust port of the TypeScript 7 compiler, for type checking, [Prettier](https://prettier.io/) for formatting, [ESLint](https://eslint.org/) with a flat config (`eslint.config.js`) for linting, and [Jest](https://jestjs.io/) for testing. Formatting and linting are separate steps: Prettier owns style, and ESLint owns correctness.
+We use [tsrs](https://github.com/oxc-project/tsrs), a fast Rust port of the TypeScript 7 compiler, for type checking, [oxfmt](https://oxc.rs/docs/guide/usage/formatter) for formatting, [oxlint](https://oxc.rs/docs/guide/usage/linter) with `.oxlintrc.json` for linting, and [Jest](https://jestjs.io/) for testing. Formatting and linting are separate steps: oxfmt owns style, and oxlint owns correctness.
 
 Our pre-commit hooks verify that the linter and tests pass when committing.
 
@@ -99,9 +100,9 @@ The `package.json` file contains various scripts for common tasks:
 
 - `bun bootstrap`: setup project by installing all dependencies and pods.
 - `bun typecheck`: type-check files with tsrs.
-- `bun lint`: lint files with ESLint (cached).
-- `bun format`: format files with Prettier.
-- `bun format:check`: check formatting with Prettier without writing changes.
+- `bun lint`: lint files with oxlint.
+- `bun format`: format files with oxfmt.
+- `bun format:check`: check formatting with oxfmt without writing changes.
 - `bun test`: run unit tests with Jest.
 - `bun example:start`: start the Metro server for the example app.
 - `bun example:android`: run the example app on Android.
