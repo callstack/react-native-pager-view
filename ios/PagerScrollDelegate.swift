@@ -166,6 +166,7 @@ class PagerScrollDelegate: NSObject, UIScrollViewDelegate, UICollectionViewDeleg
   }
   
   func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
+    scrollView.runningSlide = nil
     // The drag takes the pager over, and reports idle itself when it ends.
     stopWatchingForStrand()
     isIdleOwed = false
@@ -186,6 +187,7 @@ class PagerScrollDelegate: NSObject, UIScrollViewDelegate, UICollectionViewDeleg
   }
 
   func scrollViewDidEndScrollingAnimation(_ scrollView: UIScrollView) {
+    scrollView.finishRunningSlide()
     // A slide that ends between pages has not come to rest, so its idle waits
     // for the watch that follows it.
     if watchIfStranded(scrollView) {
