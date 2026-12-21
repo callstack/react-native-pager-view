@@ -4,5 +4,6 @@
   "tabWidth": 2,
   "trailingComma": "es5",
   "quoteProps": "consistent",
-  "useTabs": false
+  "useTabs": false,
+  "ignorePatterns": [".agents"]
 }

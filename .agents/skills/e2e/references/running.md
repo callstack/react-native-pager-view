@@ -19,29 +19,29 @@ npx e2e telemetry [disable|enable] # anonymous usage telemetry: status or switch
 
 `run` flags:
 
-| Flag                                          | Effect                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `[files...]`                                  | Files, directories, quoted globs relative to the project root, or a bare name (`signup`, `signup.e2e.ts`, `agent/signup.e2e.ts` all select `tests/agent/signup.e2e.ts`); `file:line` is the test whose `test(` opens on that line. They narrow the config `tests` glob, never bypass it.                                                                                                                                                                                                                |
-| `--config <path>`                             | Config file; default `e2e.config.ts` or `.mts`, found upward.                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `--target <ids>`                              | Target names, comma-separated or repeated; only these start their app commands. Unknown names fail before startup.                                                                                                                                                                                                                                                                                                                                                                                      |
-| `--tag <tags>`                                | Any of the tags, comma-separated or repeated; all of them with `--tag-mode all`. An empty `--target`, `--tag`, or `--agent` value is a usage error, exit 2.                                                                                                                                                                                                                                                                                                                                             |
-| `--exclude-tag <tags>`                        | Drop tests carrying any of these tags, however selected.                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `--grep <pattern>`, `--grep-invert <pattern>` | Keep, or drop, tests whose title (describe titles and test title joined by spaces, `checkout pays`; not file or tags) matches a regular expression. Bare pattern or `'/pattern/i'`; repeat for alternatives.                                                                                                                                                                                                                                                                                            |
-| `--last-failed`                               | The tests the previous run (`<output>/report.json`) did not pass, plus every test in a failed `beforeAll` or `afterAll` scope. No report is `NO_LAST_RUN`, exit 2.                                                                                                                                                                                                                                                                                                                                      |
-| `--shard <index/total>`                       | One contiguous slice of the selected tests (`--shard 2/3`), cut after every other filter; serial groups stay whole, each shard brings its own setup tests.                                                                                                                                                                                                                                                                                                                                              |
-| `--headed`                                    | Visible browser or simulator when the engine supports it.                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `--agent <names>`                             | Run unpinned tests as these `agents.<name>` entries (default `agents.default`), comma-separated or repeated; several names run each such test once per agent.                                                                                                                                                                                                                                                                                                                                           |
-| `--workers <n>`, `--retries <n>`              | Override the resolved values; retries 0-10, workers 1-1024.                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `--max-failures <n>`                          | Stop after n failures: the rest skip (cause `failure-limit`), running tests end `interrupted`; exit 1.                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `--repeat-each <n>`                           | Run every selected test n times, each run its own result (`repeat` 0 through n-1); add `--no-cache` or later runs replay the first's recording. The `Repeats` summary row names each unstable test's failed runs.                                                                                                                                                                                                                                                                                       |
-| `--reporter <ids>`                            | `list`, `json`, `junit`, `markdown`, comma-separated; `json` cannot combine with `list`.                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `--output <dir>`                              | Results directory, over the config's `output` (default `.e2e`).                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `--no-cache`                                  | Replay cache off for this run.                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `--strict-cache`                              | Fail a step whose committed recording no longer replays (`REPLAY_STALE`, exit 2) instead of handing it to the agent.                                                                                                                                                                                                                                                                                                                                                                                    |
-| `--pass-with-no-tests`                        | Exit 0, not `NO_TESTS`, when nothing matches.                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `--debug`                                     | Phase timings and an agent step table on stderr; transcripts as artifacts.                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| `--ai-trace`                                  | Every model call, to `<output>/ai-trace.json`.                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `--trace [mode]`, `--video [mode]`            | Which attempts record a trace, or a video (WebM on browsers, MP4 on devices), over the config and every target: bare is `on`; `--trace off` skips the cost; `retain-on-failure` (video) keeps only failed attempts; `on-first-retry` records first retries, `on-all-retries` every retry. A test's own `trace` or `video` still wins; targets whose engine cannot record are skipped with a notice. Both are greedy: write `--video=<mode>` or put test files first. The failure recap names the video. |
+| Flag | Effect |
+| --- | --- |
+| `[files...]` | Files, directories, quoted globs relative to the project root, or a bare name (`signup`, `signup.e2e.ts`, `agent/signup.e2e.ts` all select `tests/agent/signup.e2e.ts`); `file:line` is the test whose `test(` opens on that line. They narrow the config `tests` glob, never bypass it. |
+| `--config <path>` | Config file; default `e2e.config.ts` or `.mts`, found upward. |
+| `--target <ids>` | Target names, comma-separated or repeated; only these start their app commands. Unknown names fail before startup. |
+| `--tag <tags>` | Any of the tags, comma-separated or repeated; all of them with `--tag-mode all`. An empty `--target`, `--tag`, or `--agent` value is a usage error, exit 2. |
+| `--exclude-tag <tags>` | Drop tests carrying any of these tags, however selected. |
+| `--grep <pattern>`, `--grep-invert <pattern>` | Keep, or drop, tests whose title (describe titles and test title joined by spaces, `checkout pays`; not file or tags) matches a regular expression. Bare pattern or `'/pattern/i'`; repeat for alternatives. |
+| `--last-failed` | The tests the previous run (`<output>/report.json`) did not pass, plus every test in a failed `beforeAll` or `afterAll` scope. No report is `NO_LAST_RUN`, exit 2. |
+| `--shard <index/total>` | One contiguous slice of the selected tests (`--shard 2/3`), cut after every other filter; serial groups stay whole, each shard brings its own setup tests. |
+| `--headed` | Visible browser or simulator when the engine supports it. |
+| `--agent <names>` | Run unpinned tests as these `agents.<name>` entries (default `agents.default`), comma-separated or repeated; several names run each such test once per agent. |
+| `--workers <n>`, `--retries <n>` | Override the resolved values; retries 0-10, workers 1-1024. |
+| `--max-failures <n>` | Stop after n failures: the rest skip (cause `failure-limit`), running tests end `interrupted`; exit 1. |
+| `--repeat-each <n>` | Run every selected test n times, each run its own result (`repeat` 0 through n-1); add `--no-cache` or later runs replay the first's recording. The `Repeats` summary row names each unstable test's failed runs. |
+| `--reporter <ids>` | `list`, `json`, `junit`, `markdown`, comma-separated; `json` cannot combine with `list`. |
+| `--output <dir>` | Results directory, over the config's `output` (default `.e2e`). |
+| `--no-cache` | Replay cache off for this run. |
+| `--strict-cache` | Fail a step whose committed recording no longer replays (`REPLAY_STALE`, exit 2) instead of handing it to the agent. |
+| `--pass-with-no-tests` | Exit 0, not `NO_TESTS`, when nothing matches. |
+| `--debug` | Phase timings and an agent step table on stderr; transcripts as artifacts. |
+| `--ai-trace` | Every model call, to `<output>/ai-trace.json`. |
+| `--trace [mode]`, `--video [mode]` | Which attempts record a trace, or a video (WebM on browsers, MP4 on devices), over the config and every target: bare is `on`; `--trace off` skips the cost; `retain-on-failure` (video) keeps only failed attempts; `on-first-retry` records first retries, `on-all-retries` every retry. A test's own `trace` or `video` still wins; targets whose engine cannot record are skipped with a notice. Both are greedy: write `--video=<mode>` or put test files first. The failure recap names the video. |
 
 ```bash
 npx e2e run tests/signup.e2e.ts
@@ -75,10 +75,10 @@ Entries live under `.e2e/cache/`, one file per key, named by key digest.
 with a custom `cache.store` they refuse (exit 2), inspect that store with
 its own tools.
 
-| Command           | Prints                                                                    |
-| ----------------- | ------------------------------------------------------------------------- |
-| `e2e cache ls`    | One row per entry: test, target, instruction digest, age, action count.   |
-| `e2e cache stats` | Directory, entry count, total size.                                       |
+| Command | Prints |
+| --- | --- |
+| `e2e cache ls` | One row per entry: test, target, instruction digest, age, action count. |
+| `e2e cache stats` | Directory, entry count, total size. |
 | `e2e cache clear` | Deletes the entries and the directory; files the runner never wrote stay. |
 
 ## Output
@@ -127,14 +127,14 @@ hosted service's video by URL.
 
 ## Exit codes
 
-| Code | Meaning                                                            |
-| ---: | ------------------------------------------------------------------ |
-|    0 | Every selected test passed, was flaky, or was skipped              |
-|    1 | A test or setup test failed or timed out                           |
-|    2 | CLI, config, collection, credential, model-config, or policy error |
-|    3 | Engine, app process, model provider, artifact, or cleanup failure  |
-|    4 | Internal runner error                                              |
-|  130 | Interrupted by an external signal                                  |
+| Code | Meaning |
+| ---: | --- |
+| 0 | Every selected test passed, was flaky, or was skipped |
+| 1 | A test or setup test failed or timed out |
+| 2 | CLI, config, collection, credential, model-config, or policy error |
+| 3 | Engine, app process, model provider, artifact, or cleanup failure |
+| 4 | Internal runner error |
+| 130 | Interrupted by an external signal |
 
 The highest code present wins (`130 > 4 > 3 > 2 > 1 > 0`). 130 needs an
 external signal: a `--max-failures` stop or a run-level error that

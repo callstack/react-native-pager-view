@@ -49,14 +49,14 @@ npm install --save-dev e2e @e2e-dev/web playwright ai@^7
 `e2e init` writes model config and dependencies for a subscription, an API
 key, or a local endpoint. Authenticate:
 
-| Choice                        | Setup                                                                                                                              |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| ChatGPT Plus or Pro           | `npx e2e login openai`                                                                                                             |
-| GitHub Copilot                | `npx e2e login github-copilot` (GitHub CLI signed in, or your own `--client-id`)                                                   |
-| SuperGrok or X Premium+       | `npx e2e login spacexai`                                                                                                           |
-| Vercel AI Gateway             | Set `AI_GATEWAY_API_KEY`, or sign in to the Vercel CLI and `npx vercel link`; without the key `gateway()` uses a Vercel OIDC token |
-| OpenRouter                    | Set `OPENROUTER_API_KEY`                                                                                                           |
-| Local or self-hosted endpoint | Set the endpoint URL and a model it serves, plus a key if required                                                                 |
+| Choice | Setup |
+| --- | --- |
+| ChatGPT Plus or Pro | `npx e2e login openai` |
+| GitHub Copilot | `npx e2e login github-copilot` (GitHub CLI signed in, or your own `--client-id`) |
+| SuperGrok or X Premium+ | `npx e2e login spacexai` |
+| Vercel AI Gateway | Set `AI_GATEWAY_API_KEY`, or sign in to the Vercel CLI and `npx vercel link`; without the key `gateway()` uses a Vercel OIDC token |
+| OpenRouter | Set `OPENROUTER_API_KEY` |
+| Local or self-hosted endpoint | Set the endpoint URL and a model it serves, plus a key if required |
 
 Switching an existing config to ChatGPT: install `ai` and `@ai-sdk/openai`,
 set `model: chatgpt('gpt-6-luna')` from `e2e/oauth/chatgpt`, run `npx e2e
@@ -80,11 +80,7 @@ export default {
       engine: web(),
       app: {
         url: 'http://127.0.0.1:3000',
-        command: {
-          executable: 'pnpm',
-          args: ['dev'],
-          log: '.e2e/logs/app.log',
-        },
+        command: { executable: 'pnpm', args: ['dev'], log: '.e2e/logs/app.log' },
       },
     },
   ],
@@ -96,10 +92,7 @@ export default {
     },
   },
   credentials: {
-    admin: {
-      username: 'admin@example.test',
-      password: process.env.ADMIN_PASSWORD ?? '',
-    },
+    admin: { username: 'admin@example.test', password: process.env.ADMIN_PASSWORD ?? '' },
   },
 } satisfies E2EConfig;
 ```
@@ -108,27 +101,27 @@ A string `password` is checked at load (6+ code points): set `ADMIN_PASSWORD`
 or `E2E_USER_ADMIN_PASSWORD` first, or defer to fill time with
 `() => process.env.ADMIN_PASSWORD ?? ''`.
 
-| Key                | Default                          | Notes                                                                                                                                                                                                                                                                                                 |
-| ------------------ | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `targets`          | required                         | Non-empty; `--target` takes `name`. UI targets set `engine` and `app` (`platform` and `name` default to the engine's platform); tools-only targets may omit `engine` and must set `platform`.                                                                                                         |
-| `tests`            | `'tests/**/*.e2e.ts'`            | Globs relative to the project root (optional `./`): `*`, `?`, whole `**` segments, leading `!` excludes (`'!tests/wip/**'`; only exclusions is `INVALID_CONFIG`). Braces, character classes, extglobs, `..`, absolute paths, and a wildcard-free directory entry (`'!tests/wip'`) are `INVALID_GLOB`. |
-| `timeout`          | `120000`                         | Per test attempt, ms; also the default `agent.act` deadline.                                                                                                                                                                                                                                          |
-| `launchTimeout`    | `60000`                          | Engine init and attempt start, ms.                                                                                                                                                                                                                                                                    |
-| `actionTimeout`    | `30000`                          | Each locator action and engine operation, agent-step observations included.                                                                                                                                                                                                                           |
-| `assertionTimeout` | `5000`                           | `expect` polling window.                                                                                                                                                                                                                                                                              |
-| `cleanupTimeout`   | `30000`                          | Each `afterEach` hook, fixture teardown, engine cleanup, ms.                                                                                                                                                                                                                                          |
-| `retries`          | `0`, `1` in CI                   | 0 to 10.                                                                                                                                                                                                                                                                                              |
-| `workers`          | half the cores, `1` in CI        | Parallel test files, capped by the `workers` the engine declares per target.                                                                                                                                                                                                                          |
-| `reporters`        | `['list']`                       | `list`, `json`, `junit`, `markdown`, or `{ name, onEvent?, onRunFinished? }` objects; `json` excludes `list`, `--reporter` keeps the objects.                                                                                                                                                         |
-| `cache`            | `'read-write'`                   | `'read-write'`, `'read-only'`, `'off'`, or `{ mode, store, dir, strict }`; CI demotes only a defaulted mode to `'read-only'`. `strict` (`--strict-cache`) fails a step whose recording no longer replays (`REPLAY_STALE`) instead of handing it to the agent.                                         |
-| `agents`           | `{ default: built-in }`          | Tests run with `default`, `e2e run --agent <name>` picks another, entries never inherit from `default`. Options: topic `agent`.                                                                                                                                                                       |
-| `credentials`      | `{}`                             | Named `{ username, password }`; `password` is a 6+ code point string or a function returning it.                                                                                                                                                                                                      |
-| `secrets`          | `{}`                             | Named values the model never sees (API keys, tokens), same value rule. A separate namespace: a credential's password is `credentials.user(name).password` (named `<name>.password`), never `secrets.get()`, so a name may be both.                                                                    |
-| `output`           | `'.e2e'`                         | Results directory; `--output <dir>` for one run. Inside the project root, not the root, not a tests glob's directory, never the cache dir (`cache.dir` stays `.e2e/cache`).                                                                                                                           |
-| `artifacts`        | none                             | `{ store }`: artifacts go to the host `ArtifactStore` (`{ put(artifact), putLink?(link) }`); `putLink` gets provider-hosted video links (never a passed `retain-on-failure` attempt's). Failure screenshots are always captured when the engine can.                                                  |
-| `trace`            | `'on'`, `'on-first-retry'` in CI | Attempts that record a Playwright trace: `'off'`, `'on'`, `'retain-on-failure'`, `'on-first-retry'`, `'on-all-retries'`; precedence and capability rule as `video`.                                                                                                                                   |
-| `video`            | `'off'`                          | Same modes; `'retain-on-failure'` records all, keeps those that did not pass. Precedence: the test's `video`, `--video [mode]`, the target's (`{ engine, video }`), the config's.                                                                                                                     |
-| `projectId`        | the package name                 | Report and cache identity.                                                                                                                                                                                                                                                                            |
+| Key | Default | Notes |
+| --- | --- | --- |
+| `targets` | required | Non-empty; `--target` takes `name`. UI targets set `engine` and `app` (`platform` and `name` default to the engine's platform); tools-only targets may omit `engine` and must set `platform`. |
+| `tests` | `'tests/**/*.e2e.ts'` | Globs relative to the project root (optional `./`): `*`, `?`, whole `**` segments, leading `!` excludes (`'!tests/wip/**'`; only exclusions is `INVALID_CONFIG`). Braces, character classes, extglobs, `..`, absolute paths, and a wildcard-free directory entry (`'!tests/wip'`) are `INVALID_GLOB`. |
+| `timeout` | `120000` | Per test attempt, ms; also the default `agent.act` deadline. |
+| `launchTimeout` | `60000` | Engine init and attempt start, ms. |
+| `actionTimeout` | `30000` | Each locator action and engine operation, agent-step observations included. |
+| `assertionTimeout` | `5000` | `expect` polling window. |
+| `cleanupTimeout` | `30000` | Each `afterEach` hook, fixture teardown, engine cleanup, ms. |
+| `retries` | `0`, `1` in CI | 0 to 10. |
+| `workers` | half the cores, `1` in CI | Parallel test files, capped by the `workers` the engine declares per target. |
+| `reporters` | `['list']` | `list`, `json`, `junit`, `markdown`, or `{ name, onEvent?, onRunFinished? }` objects; `json` excludes `list`, `--reporter` keeps the objects. |
+| `cache` | `'read-write'` | `'read-write'`, `'read-only'`, `'off'`, or `{ mode, store, dir, strict }`; CI demotes only a defaulted mode to `'read-only'`. `strict` (`--strict-cache`) fails a step whose recording no longer replays (`REPLAY_STALE`) instead of handing it to the agent. |
+| `agents` | `{ default: built-in }` | Tests run with `default`, `e2e run --agent <name>` picks another, entries never inherit from `default`. Options: topic `agent`. |
+| `credentials` | `{}` | Named `{ username, password }`; `password` is a 6+ code point string or a function returning it. |
+| `secrets` | `{}` | Named values the model never sees (API keys, tokens), same value rule. A separate namespace: a credential's password is `credentials.user(name).password` (named `<name>.password`), never `secrets.get()`, so a name may be both. |
+| `output` | `'.e2e'` | Results directory; `--output <dir>` for one run. Inside the project root, not the root, not a tests glob's directory, never the cache dir (`cache.dir` stays `.e2e/cache`). |
+| `artifacts` | none | `{ store }`: artifacts go to the host `ArtifactStore` (`{ put(artifact), putLink?(link) }`); `putLink` gets provider-hosted video links (never a passed `retain-on-failure` attempt's). Failure screenshots are always captured when the engine can. |
+| `trace` | `'on'`, `'on-first-retry'` in CI | Attempts that record a Playwright trace: `'off'`, `'on'`, `'retain-on-failure'`, `'on-first-retry'`, `'on-all-retries'`; precedence and capability rule as `video`. |
+| `video` | `'off'` | Same modes; `'retain-on-failure'` records all, keeps those that did not pass. Precedence: the test's `video`, `--video [mode]`, the target's (`{ engine, video }`), the config's. |
+| `projectId` | the package name | Report and cache identity. |
 
 - `tests` discovery enters only directories a glob can match; symlinks are
   not followed.
@@ -143,16 +136,16 @@ The target declares the app; the engine only drives it. `web({ url })`,
 `mobile({ app })`, and the other old app options are unknown keys. The
 target's `app`:
 
-| Key                              | Meaning                                                                                                                                                                                                                          |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `url`                            | Base URL for `app.open()` and relative navigation; required on a `web()` target, not supported on a mobile target yet. Missing scheme: `https://`, `http://` for loopback; port `0` on `127.0.0.1` or `[::1]` takes a free port. |
-| `bundleId`                       | Device targets: the bundle id, package name, or display name (`Settings`) `app.open()` launches.                                                                                                                                 |
-| `appPath`                        | Device targets: the `.app` or `.apk` under test. A device target needs `bundleId` or `appPath`.                                                                                                                                  |
-| `launchArguments`, `permissions` | Device targets: arguments and permission states (`grant`, `deny`, `reset`) every fresh launch gets.                                                                                                                              |
-| `command`                        | The process serving `url`: `{ executable, args, cwd, env, startupTimeout, shutdownTimeout, log, reuseExisting }`; `{port}` in `args` and `env` expands to `url`'s port. Targets declaring the same command share one process.    |
-| `readyUrl`                       | Readiness probe when it differs from `url`; `{port}` expands too.                                                                                                                                                                |
-| `environment`                    | `'test'`, `'staging'`, `'production'`; inferred from the host, labels the report and cache key.                                                                                                                                  |
-| `identity`                       | Stable identity for cache and session keys when the origin changes per deploy (preview URLs). Defaults to the URL's origin and path, else `bundleId`, else `appPath`.                                                            |
+| Key | Meaning |
+| --- | --- |
+| `url` | Base URL for `app.open()` and relative navigation; required on a `web()` target, not supported on a mobile target yet. Missing scheme: `https://`, `http://` for loopback; port `0` on `127.0.0.1` or `[::1]` takes a free port. |
+| `bundleId` | Device targets: the bundle id, package name, or display name (`Settings`) `app.open()` launches. |
+| `appPath` | Device targets: the `.app` or `.apk` under test. A device target needs `bundleId` or `appPath`. |
+| `launchArguments`, `permissions` | Device targets: arguments and permission states (`grant`, `deny`, `reset`) every fresh launch gets. |
+| `command` | The process serving `url`: `{ executable, args, cwd, env, startupTimeout, shutdownTimeout, log, reuseExisting }`; `{port}` in `args` and `env` expands to `url`'s port. Targets declaring the same command share one process. |
+| `readyUrl` | Readiness probe when it differs from `url`; `{port}` expands too. |
+| `environment` | `'test'`, `'staging'`, `'production'`; inferred from the host, labels the report and cache key. |
+| `identity` | Stable identity for cache and session keys when the origin changes per deploy (preview URLs). Defaults to the URL's origin and path, else `bundleId`, else `appPath`. |
 
 There is no `services` key in this version: it is an unknown key wherever it
 appears. Start dependency processes before the run, or have `app.command`
@@ -160,16 +153,16 @@ start a script that brings them up and serves the app.
 
 `web()` options:
 
-| Option            | Meaning                                                                                                                                                                                                                                                                                                                                                        |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `browser`         | `'chromium'` (default), `'firefox'`, `'webkit'`, or a `BrowserProvider` leasing hosted browsers over CDP (`kernel()` from `@e2e-dev/kernel`, or your own), which implies chromium and excludes `connect`. Scope `'worker'` (default): one browser per worker slot from `prepare` to `finish`; `'attempt'`: one per attempt, with `reconnectEndpoint`'s limits. |
-| `viewport`        | `{ width, height }`, default 1280x720; `null` follows the browser window (hosted live view, headed run). On a headed hosted browser (Kernel) use `null` and size the service's screen; a fixed size gives a smaller, unmaximized window.                                                                                                                       |
-| `connect`         | `{ cdpEndpoint }` attaches to a remote Chromium over CDP; both it and `reconnectEndpoint` are resolvers `(signal) => url`, not strings. With `reconnectEndpoint` it rides one persistent default context and reconnects only to the original browser and page.                                                                                                 |
-| `headers`         | Sent to the app's site only (Vercel's `x-vercel-protection-bypass`, ngrok's `ngrok-skip-browser-warning`), `agent.act` included; disables the browser HTTP cache and service workers.                                                                                                                                                                          |
-| `basicAuth`       | `{ username, password }` for a `401` challenge; `password` may be `secrets.get('name')`, resolved per attempt and redacted like any secret, the base64 `Authorization` credential too.                                                                                                                                                                         |
-| `userAgent`       | The `User-Agent` every attempt sends and `navigator.userAgent` reports.                                                                                                                                                                                                                                                                                        |
-| `testIdAttribute` | What `getByTestId` reads; default `data-testid`.                                                                                                                                                                                                                                                                                                               |
-| `screencast`      | `{ size?, quality? }` for the engine's own video: frame size (default the viewport's), JPEG quality 0 to 100.                                                                                                                                                                                                                                                  |
+| Option | Meaning |
+| --- | --- |
+| `browser` | `'chromium'` (default), `'firefox'`, `'webkit'`, or a `BrowserProvider` leasing hosted browsers over CDP (`kernel()` from `@e2e-dev/kernel`, or your own), which implies chromium and excludes `connect`. Scope `'worker'` (default): one browser per worker slot from `prepare` to `finish`; `'attempt'`: one per attempt, with `reconnectEndpoint`'s limits. |
+| `viewport` | `{ width, height }`, default 1280x720; `null` follows the browser window (hosted live view, headed run). On a headed hosted browser (Kernel) use `null` and size the service's screen; a fixed size gives a smaller, unmaximized window. |
+| `connect` | `{ cdpEndpoint }` attaches to a remote Chromium over CDP; both it and `reconnectEndpoint` are resolvers `(signal) => url`, not strings. With `reconnectEndpoint` it rides one persistent default context and reconnects only to the original browser and page. |
+| `headers` | Sent to the app's site only (Vercel's `x-vercel-protection-bypass`, ngrok's `ngrok-skip-browser-warning`), `agent.act` included; disables the browser HTTP cache and service workers. |
+| `basicAuth` | `{ username, password }` for a `401` challenge; `password` may be `secrets.get('name')`, resolved per attempt and redacted like any secret, the base64 `Authorization` credential too. |
+| `userAgent` | The `User-Agent` every attempt sends and `navigator.userAgent` reports. |
+| `testIdAttribute` | What `getByTestId` reads; default `data-testid`. |
+| `screencast` | `{ size?, quality? }` for the engine's own video: frame size (default the viewport's), JPEG quality 0 to 100. |
 
 - `basicAuth` via `secrets.get()` masks text, not screenshots or model pixels
   showing the password. An undeclared name is `INVALID_CONFIG` at load, as is
@@ -188,11 +181,7 @@ const app = { url: 'http://127.0.0.1:3000' };
 export default {
   targets: [
     { name: 'chromium', engine: web(), app },
-    {
-      name: 'mobile-webkit',
-      engine: web({ browser: 'webkit', viewport: { width: 390, height: 844 } }),
-      app,
-    },
+    { name: 'mobile-webkit', engine: web({ browser: 'webkit', viewport: { width: 390, height: 844 } }), app },
   ],
 } satisfies E2EConfig;
 ```
@@ -246,13 +235,13 @@ For an app started elsewhere, point `app.url` at it, literally or via
 
 ## Environment variables the runner reads
 
-| Variable                                                          | Effect                                                                                                                  |
-| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `AI_GATEWAY_API_KEY`, `OPENROUTER_API_KEY`, `OPENAI_API_KEY`, ... | Read by provider packages, not the runner.                                                                              |
-| `E2E_USER_<NAME>_USERNAME`, `E2E_USER_<NAME>_PASSWORD`            | Override `credentials.<name>`; `<NAME>` is the name uppercased, other characters `_`.                                   |
-| `E2E_SECRET_<NAME>`                                               | Overrides `secrets.<name>`, same rule.                                                                                  |
-| `CI`                                                              | CI defaults; list in topic `running`.                                                                                   |
-| `E2E_TELEMETRY_DISABLED`, `DO_NOT_TRACK`                          | Disable anonymous telemetry, as does `e2e telemetry disable`; `E2E_TELEMETRY_DEBUG=1` prints events instead of sending. |
+| Variable | Effect |
+| --- | --- |
+| `AI_GATEWAY_API_KEY`, `OPENROUTER_API_KEY`, `OPENAI_API_KEY`, ... | Read by provider packages, not the runner. |
+| `E2E_USER_<NAME>_USERNAME`, `E2E_USER_<NAME>_PASSWORD` | Override `credentials.<name>`; `<NAME>` is the name uppercased, other characters `_`. |
+| `E2E_SECRET_<NAME>` | Overrides `secrets.<name>`, same rule. |
+| `CI` | CI defaults; list in topic `running`. |
+| `E2E_TELEMETRY_DISABLED`, `DO_NOT_TRACK` | Disable anonymous telemetry, as does `e2e telemetry disable`; `E2E_TELEMETRY_DEBUG=1` prints events instead of sending. |
 
 ## Mobile targets
 
@@ -303,7 +292,8 @@ export default {
   absent, is the account's cap (40 on a standard plan). `videoTouches: false`
   on the engine for video there.
 - Only a control that appeared or moved with the previous action waits out
-  `transition` (default 500 ms); agent actions settle `settle` ms (default 150) before the next observation, `settle: false` skips it.
+  `transition` (default 500 ms); agent actions settle `settle` ms (default
+  150) before the next observation, `settle: false` skips it.
 - `screen`, `expect`, `app`, `agent` work unchanged; `test` from
   `@e2e-dev/mobile` types the `device` fixture (`installApp`, `openLink`,
   `setPermission`, `setNetwork`, `setAppearance`, `clearKeychain`, `locator`,

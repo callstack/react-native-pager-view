@@ -27,11 +27,7 @@ export default {
       engine: web(),
       app: {
         url: 'http://127.0.0.1:3000',
-        command: {
-          executable: 'pnpm',
-          args: ['dev'],
-          log: '.e2e/logs/app.log',
-        },
+        command: { executable: 'pnpm', args: ['dev'], log: '.e2e/logs/app.log' },
       },
     },
   ],
@@ -64,16 +60,16 @@ Read the topic for the job before writing code. The files sit next to this
 one; the installed CLI prints the same text with `npx e2e guide <topic>`
 (`e2e guide` alone prints this page).
 
-| Topic           | File                                                       | Read it when                                                                                                                                         |
-| --------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `setup`         | [references/setup.md](references/setup.md)                 | Adding e2e to a project, writing `e2e.config.ts`, starting the app from the config, mobile targets                                                   |
-| `writing-tests` | [references/writing-tests.md](references/writing-tests.md) | Writing or fixing tests: fixtures, locators, actions, matchers, sign-in sessions, the `browser` fixture                                              |
-| `agent`         | [references/agent.md](references/agent.md)                 | Adding `agent.*` steps, picking a model, cost and budgets, the replay cache                                                                          |
-| `running`       | [references/running.md](references/running.md)             | CLI flags, reporters, `.e2e/report.json`, exit codes, CI                                                                                             |
-| `explore`       | [references/explore.md](references/explore.md)             | Exploring an app toward a goal without a test file: `e2e explore`, its budgets, verdict, and `run.explore`                                           |
-| `debugging`     | [references/debugging.md](references/debugging.md)         | A run failed: error codes and their fixes, `--headed`, `--debug`, `--ai-trace`                                                                       |
-| `mcp`           | [references/mcp.md](references/mcp.md)                     | Driving the live app from a coding agent over MCP: `e2e mcp`, its tools, and the explore-then-write loop                                             |
-| `bug-bash`      | [references/bug-bash.md](references/bug-bash.md)           | Asked to bug bash, QA, or hunt for bugs across an app or a branch: parallel `e2e explore` charters, merging findings, proving each with a repro test |
+| Topic | File | Read it when |
+| --- | --- | --- |
+| `setup` | [references/setup.md](references/setup.md) | Adding e2e to a project, writing `e2e.config.ts`, starting the app from the config, mobile targets |
+| `writing-tests` | [references/writing-tests.md](references/writing-tests.md) | Writing or fixing tests: fixtures, locators, actions, matchers, sign-in sessions, the `browser` fixture |
+| `agent` | [references/agent.md](references/agent.md) | Adding `agent.*` steps, picking a model, cost and budgets, the replay cache |
+| `running` | [references/running.md](references/running.md) | CLI flags, reporters, `.e2e/report.json`, exit codes, CI |
+| `explore` | [references/explore.md](references/explore.md) | Exploring an app toward a goal without a test file: `e2e explore`, its budgets, verdict, and `run.explore` |
+| `debugging` | [references/debugging.md](references/debugging.md) | A run failed: error codes and their fixes, `--headed`, `--debug`, `--ai-trace` |
+| `mcp` | [references/mcp.md](references/mcp.md) | Driving the live app from a coding agent over MCP: `e2e mcp`, its tools, and the explore-then-write loop |
+| `bug-bash` | [references/bug-bash.md](references/bug-bash.md) | Asked to bug bash, QA, or hunt for bugs across an app or a branch: parallel `e2e explore` charters, merging findings, proving each with a repro test |
 
 ## Workflow
 
