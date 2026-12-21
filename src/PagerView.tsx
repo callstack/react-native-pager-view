@@ -130,35 +130,31 @@ export function PagerView({
   });
 
   // Methods go on the native view, not a wrapper, which Animated needs.
-  useImperativeHandle<PagerViewRef | null, PagerViewRef | null>(
-    ref,
-    () => {
-      const instance = nativeRef.current;
-      if (!instance) {
-        return null;
-      }
-      const setPage = bindCommand(nativeRef, PagerViewNativeCommands.setPage);
-      return Object.assign(instance, {
-        setPage: (selectedPage: number, options?: SetPageOptions) => {
-          setCurrent?.(selectedPage);
-          setPage(selectedPage, options?.animation ?? 'scroll');
-        },
-        setPageWithoutAnimation: (selectedPage: number) => {
-          setCurrent?.(selectedPage);
-          bindCommand(
-            nativeRef,
-            PagerViewNativeCommands.setPageWithoutAnimation
-          )(selectedPage);
-        },
-        setScrollEnabled: bindCommand(
+  useImperativeHandle<PagerViewRef | null, PagerViewRef | null>(ref, () => {
+    const instance = nativeRef.current;
+    if (!instance) {
+      return null;
+    }
+    const setPage = bindCommand(nativeRef, PagerViewNativeCommands.setPage);
+    return Object.assign(instance, {
+      setPage: (selectedPage: number, options?: SetPageOptions) => {
+        setCurrent?.(selectedPage);
+        setPage(selectedPage, options?.animation ?? 'scroll');
+      },
+      setPageWithoutAnimation: (selectedPage: number) => {
+        setCurrent?.(selectedPage);
+        bindCommand(
           nativeRef,
-          PagerViewNativeCommands.setScrollEnabledImperatively
-        ),
-        pagerView: instance,
-      });
-    },
-    [setCurrent]
-  );
+          PagerViewNativeCommands.setPageWithoutAnimation
+        )(selectedPage);
+      },
+      setScrollEnabled: bindCommand(
+        nativeRef,
+        PagerViewNativeCommands.setScrollEnabledImperatively
+      ),
+      pagerView: instance,
+    });
+  }, [setCurrent]);
 
   const onPageScroll = (
     e: ReactNative.NativeSyntheticEvent<OnPageScrollEventData>
@@ -192,7 +188,7 @@ export function PagerView({
     e: ReactNative.GestureResponderEvent
   ) => isScrolling.current || !!props.onMoveShouldSetResponderCapture?.(e);
 
-  const iosPageMargin = Platform.OS === 'ios' ? props.pageMargin ?? 0 : 0;
+  const iosPageMargin = Platform.OS === 'ios' ? (props.pageMargin ?? 0) : 0;
 
   return (
     <PagerViewNativeComponent

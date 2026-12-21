@@ -10,24 +10,24 @@ import PagerView from 'react-native-pager-view';
 
 ### `initialPage`
 
-| Type | Default | Platform |
-| --- | --- | --- |
-| `number` | `0` | Android, iOS |
+| Type     | Default | Platform     |
+| -------- | ------- | ------------ |
+| `number` | `0`     | Android, iOS |
 
 Index of the page that is selected on mount.
 
 ### `scrollEnabled`
 
-| Type | Default | Platform |
-| --- | --- | --- |
-| `boolean` | `true` | Android, iOS |
+| Type      | Default | Platform     |
+| --------- | ------- | ------------ |
+| `boolean` | `true`  | Android, iOS |
 
 Whether the user can swipe between pages.
 
 ### `orientation`
 
-| Type | Default | Platform |
-| --- | --- | --- |
+| Type                         | Default        | Platform     |
+| ---------------------------- | -------------- | ------------ |
 | `'horizontal' \| 'vertical'` | `'horizontal'` | Android, iOS |
 
 Scroll direction.
@@ -38,32 +38,32 @@ Changing `orientation` after mount is not supported.
 
 ### `layoutDirection`
 
-| Type | Default | Platform |
-| --- | --- | --- |
+| Type                         | Default    | Platform     |
+| ---------------------------- | ---------- | ------------ |
 | `'ltr' \| 'rtl' \| 'locale'` | `'locale'` | Android, iOS |
 
 Layout direction. Use `ltr` or `rtl` to set it explicitly, or `locale` to follow [`I18nManager.isRTL`](https://reactnative.dev/docs/i18nmanager).
 
 ### `pageMargin`
 
-| Type | Default | Platform |
-| --- | --- | --- |
-| `number` | `0` | Android, iOS |
+| Type     | Default | Platform     |
+| -------- | ------- | ------------ |
+| `number` | `0`     | Android, iOS |
 
 Blank space between pages.
 
 ### `keyboardDismissMode`
 
-| Type | Default | Platform |
-| --- | --- | --- |
+| Type                  | Default  | Platform     |
+| --------------------- | -------- | ------------ |
 | `'none' \| 'on-drag'` | `'none'` | Android, iOS |
 
 Whether the keyboard is dismissed when the user drags the pager.
 
 ### `lazy`
 
-| Type | Default | Platform |
-| --- | --- | --- |
+| Type      | Default | Platform     |
+| --------- | ------- | ------------ |
 | `boolean` | `false` | Android, iOS |
 
 Mounts a page's content only when the pager gets within [`lazyPreloadDistance`](#lazypreloaddistance) pages of it. After that the page stays mounted, so it keeps its scroll position and state. Pages are tracked by `key`, so adding or removing pages doesn't remount the others.
@@ -96,41 +96,41 @@ With `lazy`, [`onPageScroll`](#onpagescroll) events always reach JS, since that'
 
 ### `lazyPreloadDistance`
 
-| Type | Default | Platform |
-| --- | --- | --- |
-| `number` | `1` | Android, iOS |
+| Type     | Default | Platform     |
+| -------- | ------- | ------------ |
+| `number` | `1`     | Android, iOS |
 
 With [`lazy`](#lazy), how many pages on each side of the current page are mounted ahead of time.
 
 ### `renderLazyPlaceholder`
 
-| Type | Default | Platform |
-| --- | --- | --- |
-| `(index: number) => ReactNode` | — | Android, iOS |
+| Type                           | Default | Platform     |
+| ------------------------------ | ------- | ------------ |
+| `(index: number) => ReactNode` | —       | Android, iOS |
 
 With [`lazy`](#lazy), what a page shows before its content is mounted. With the default distance you'll rarely see it: only when an animated `setPage` passes pages that aren't mounted yet, at the start of a swipe with `lazyPreloadDistance={0}`, or when the JS thread is busy. It isn't a loading state for the page's data.
 
 ### `overdrag`
 
-| Type | Default | Platform |
-| --- | --- | --- |
-| `boolean` | `false` | iOS |
+| Type      | Default | Platform |
+| --------- | ------- | -------- |
+| `boolean` | `false` | iOS      |
 
 Allows bouncing past the first and last page.
 
 ### `offscreenPageLimit`
 
-| Type | Default | Platform |
-| --- | --- | --- |
-| `number` | `1` | Android |
+| Type     | Default | Platform |
+| -------- | ------- | -------- |
+| `number` | `1`     | Android  |
 
 Number of pages kept composed on each side of the visible page.
 
 ### `overScrollMode`
 
-| Type | Default | Platform |
-| --- | --- | --- |
-| `'auto' \| 'always' \| 'never'` | `'auto'` | Android |
+| Type                            | Default  | Platform |
+| ------------------------------- | -------- | -------- |
+| `'auto' \| 'always' \| 'never'` | `'auto'` | Android  |
 
 Overscroll effect at the edges. `never` disables the effect.
 
@@ -144,10 +144,10 @@ Overscroll effect at the edges. `never` disables the effect.
 
 Called while moving between pages, either from a swipe or from an animated [`setPage`](#setpage). `event.nativeEvent` contains:
 
-| Field | Type | Description |
-| --- | --- | --- |
+| Field      | Type     | Description                                                                                |
+| ---------- | -------- | ------------------------------------------------------------------------------------------ |
 | `position` | `number` | Index of the first currently visible page. While swiping from page 1 to page 2, it is `1`. |
-| `offset` | `number` | Progress from `position` to the next page, in the range `[0, 1)`. |
+| `offset`   | `number` | Progress from `position` to the next page, in the range `[0, 1)`.                          |
 
 :::note Overdrag on iOS
 On iOS with [`overdrag`](#overdrag), a bounce past the first page gives a negative `offset`, and a bounce past the last page gives a positive `offset` with `position` still on the last page.
@@ -169,10 +169,10 @@ Called when a new page becomes selected, and once on mount for `initialPage`. `e
 
 Called when the scroll state changes. `event.nativeEvent.pageScrollState` is one of:
 
-| Value | Meaning |
-| --- | --- |
-| `'idle'` | The pager is at rest. |
-| `'dragging'` | The user is dragging the pager. |
+| Value        | Meaning                                                                                                                       |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| `'idle'`     | The pager is at rest.                                                                                                         |
+| `'dragging'` | The user is dragging the pager.                                                                                               |
 | `'settling'` | The user released the pager and it is animating to its final page. On Android, an animated `setPage` also reports `settling`. |
 
 ## Methods
@@ -197,9 +197,9 @@ Scrolls to the given page with an animation. An invalid index is ignored.
 
 `animation` picks how a page more than one away is reached:
 
-| Value | Meaning |
-| --- | --- |
-| `'scroll'` | Scrolls past every page in between. The default. |
+| Value      | Meaning                                                                                                                                                                                                                                 |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `'scroll'` | Scrolls past every page in between. The default.                                                                                                                                                                                        |
 | `'direct'` | Slides the target in next to the current page, as if they were neighbours. `onPageSelected` reports only the target, while `onPageScroll` jumps to the page next to the target before the slide. On iOS 15 it falls back to `'scroll'`. |
 
 ```tsx

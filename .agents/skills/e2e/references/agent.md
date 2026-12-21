@@ -59,7 +59,9 @@ agent replays too.
 import { credentials } from 'e2e';
 
 await agent.act('add a todo named "Buy milk" and mark it done');
-await agent.act('invite {email} as an editor', { params: { email: 'ada@example.test' } });
+await agent.act('invite {email} as an editor', {
+  params: { email: 'ada@example.test' },
+});
 
 const member = credentials.user('member');
 await agent.act('sign in with the given credentials', {
@@ -136,13 +138,18 @@ import { z } from 'zod';
 
 await agent.assert('the dashboard shows a trial badge'); // one look, one judgment
 
-await agent.waitFor('the export finished and a download link appeared', { // polls
+await agent.waitFor('the export finished and a download link appeared', {
+  // polls
   interval: 500,
   timeout: 120_000,
 });
 
-const data = await agent.extract('every todo title and how many remain', { // structured output
-  schema: z.object({ titles: z.array(z.string()), remaining: z.number().int() }),
+const data = await agent.extract('every todo title and how many remain', {
+  // structured output
+  schema: z.object({
+    titles: z.array(z.string()),
+    remaining: z.number().int(),
+  }),
 });
 expect(data.titles).toContain('Buy milk');
 ```
@@ -181,7 +188,9 @@ masked pixels fail with `POLICY_DENIED`.
 
 ```ts
 await agent.act('create a workspace named "Atlas" on the Pro plan');
-await expect(screen.getByRole('status')).toHaveText('Created "Atlas" on the Pro plan');
+await expect(screen.getByRole('status')).toHaveText(
+  'Created "Atlas" on the Pro plan'
+);
 ```
 
 The model gets the instruction verbatim plus the params as a separate
@@ -205,12 +214,12 @@ selectors: the runner validates and authorizes every tool call first.
 
 ## Budgets and cost
 
-| Call | Model calls | Default timeout |
-| --- | ---: | --- |
-| `act` | up to `agents.<name>.maxModelCalls` (25) | the config `timeout`, 120 s |
-| `assert` | 2 | 30 s |
-| `extract` | 2 | 30 s |
-| `waitFor` | up to `agents.<name>.maxModelCalls` (25) | 30 s |
+| Call      |                              Model calls | Default timeout             |
+| --------- | ---------------------------------------: | --------------------------- |
+| `act`     | up to `agents.<name>.maxModelCalls` (25) | the config `timeout`, 120 s |
+| `assert`  |                                        2 | 30 s                        |
+| `extract` |                                        2 | 30 s                        |
+| `waitFor` | up to `agents.<name>.maxModelCalls` (25) | 30 s                        |
 
 - Slow model calls: raise the step or test `timeout` for `act`, the agent's
   `judgmentTimeout` for judgments, `actionTimeout` for slow UI.
