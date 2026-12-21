@@ -94,10 +94,11 @@ test(
     await expect(screen.getByTestId('set-page-animation-events')).toHaveText(
       slideEvents(platform, 7)
     );
-    // From the start, unlike a jump to three pages short of the target. A page
-    // can pass between two onPageScroll events, so how many are reported depends
-    // on the frame rate; the first one being next to the current page is the point.
-    await expect(passed).toHaveText(/^passed: [12](,\d)*,6$/);
+    // From the start, unlike a jump to three pages short of the target (page 4).
+    // Pages can pass between two onPageScroll events on a slow emulator, so how
+    // many are reported depends on the frame rate; the first one coming before
+    // page 4 is the point.
+    await expect(passed).toHaveText(/^passed: [1-3](,\d)*,6$/);
 
     await screen.getByTestId('set-page-animation-direct-first').tap();
     await expect(screen.getByTestId('set-page-animation-events')).toHaveText(

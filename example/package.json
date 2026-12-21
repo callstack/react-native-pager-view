@@ -5,7 +5,7 @@
   "scripts": {
     "start": "react-native start",
     "pods": "bundle install && cd ios && bundle exec pod install && cd ..",
-    "typescript": "tsc --noEmit",
+    "typescript": "tsrs --noEmit",
     "android": "react-native run-android --appId com.pagerviewexample",
     "ios": "react-native run-ios",
     "visionos": "react-native run-visionos",
@@ -20,26 +20,25 @@
     "@react-navigation/native": "^7.5.0",
     "@react-navigation/native-stack": "^7.20.0",
     "react": "19.3.0",
-    "react-native": "0.88.0",
-    "react-native-reanimated": "4.7.1",
+    "react-native": "0.89.1",
+    "react-native-reanimated": "4.8.1",
     "react-native-safe-area-context": "5.10.1",
     "react-native-screens": "4.29.0",
     "react-native-tab-view": "4.3.3",
-    "react-native-worklets": "0.13.0"
+    "react-native-worklets": "0.14.2"
   },
   "devDependencies": {
     "@babel/core": "^7.29.7",
     "@babel/preset-env": "^7.29.7",
     "@babel/runtime": "^7.29.7",
-    "@react-native-community/cli": "20.2.0",
-    "@react-native-community/cli-platform-android": "20.2.0",
-    "@react-native-community/cli-platform-ios": "20.2.0",
-    "@react-native/babel-preset": "0.88.0",
-    "@react-native/metro-config": "0.88.0",
-    "@react-native/typescript-config": "0.88.0",
+    "@react-native-community/cli": "21.0.0",
+    "@react-native/babel-preset": "0.89.1",
+    "@react-native/community-cli-plugin": "0.89.1",
+    "@react-native/metro-config": "0.89.1",
+    "@react-native/typescript-config": "0.89.1",
     "@types/react": "^19.2.0",
     "react-native-monorepo-config": "^0.4.0",
-    "typescript": "^7.0.2"
+    "tsrs": "^7.1.0"
   },
   "engines": {
     "node": "^22.13.0 || ^24.3.0 || >=26.0.0"

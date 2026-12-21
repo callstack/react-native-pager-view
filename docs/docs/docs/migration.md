@@ -8,6 +8,7 @@
 - Subclassing `PagerView` is no longer possible. Wrap it in your own component instead.
 - On Android, `keyboardDismissMode="on-drag"` dismisses the keyboard only when a drag starts, not on `setPage`.
 - On iOS, leaving a page now hides the keyboard if an input on that page is focused.
+- The iOS header `RCTOnPageScrollEvent.h` is gone. It only fed native-driven animations from `onPageScroll`, which now goes through the Fabric event emitter.
 
 ## 8.x → 9.x
 

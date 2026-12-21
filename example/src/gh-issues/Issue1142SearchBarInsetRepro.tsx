@@ -107,8 +107,8 @@ function MeasuredList({ testIDPrefix }: { testIDPrefix: string }) {
   const verdict = measuring
     ? 'safe-area: measuring'
     : topOk && bottomOk
-    ? 'safe-area: pass'
-    : 'safe-area: fail';
+      ? 'safe-area: pass'
+      : 'safe-area: fail';
 
   return (
     <View style={styles.listHost} testID={`${testIDPrefix}-list`}>
