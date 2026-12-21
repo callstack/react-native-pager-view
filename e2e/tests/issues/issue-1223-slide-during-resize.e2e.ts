@@ -130,9 +130,9 @@ test(
   async ({ device, app, screen }) => {
     await openRepro(device, app, screen);
     await screen.getByTestId('issue-1223-mirror').tap();
-    // onPageScroll counts from the left, where page 1 of four is now the third.
+    // onPageScroll counts in reading order, so page 1 is still page 1.
     await expect(screen.getByTestId('issue-1223-status')).toHaveText(
-      /^Selected: 1 \| At: 2 \|/
+      /^Selected: 1 \| At: 1 \|/
     );
   }
 );
