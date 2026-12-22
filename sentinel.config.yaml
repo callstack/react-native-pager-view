@@ -1,8 +1,7 @@
+reviewers:
+  - troZee
+  - artus9033
+  - krozniata
+
 review:
   thinking_effort: high
-
-user_settings:
-  reviewers:
-    - troZee
-    - artus9033
-    - krozniata
