@@ -25,6 +25,29 @@ export async function openBasicPager(
 }
 
 /**
+ * Expects the first page to cover the pager exactly. The pages of a vertical
+ * pager are rotated into place, so a misplaced rotation shifts them sideways.
+ */
+export async function expectPageFillsPager(
+  screen: Screen,
+  orientation: Orientation
+): Promise<void> {
+  const pager = await screen
+    .getByTestId(`pager-view-${orientation}`)
+    .boundingBox();
+  if (!pager) throw new Error(`pager-view-${orientation} has no bounds`);
+  const page = screen.getByTestId('pager-view-content').first();
+  await expect
+    .poll(async () => {
+      const box = await page.boundingBox();
+      return box
+        ? Math.abs(box.x - pager.x) + Math.abs(box.width - pager.width)
+        : Infinity;
+    })
+    .toBeLessThanOrEqual(1);
+}
+
+/**
  * Swipes the pager towards the next page twice: once with scrolling disabled,
  * which must keep page 0, and once enabled, which must land on page 1.
  */

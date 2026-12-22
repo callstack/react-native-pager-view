@@ -13,14 +13,14 @@
 
 ### Android
 
-| Horizontal | Vertical |
-| :---: | :---: |
+|                                     Horizontal                                      |                                          Vertical                                          |
+| :---------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------: |
 | <img src="/img/android-viewpager.gif" alt="Android horizontal pager" width="260" /> | <img src="/img/android-viewpager-vertical.gif" alt="Android vertical pager" width="260" /> |
 
 ### iOS
 
-| Horizontal | Vertical |
-| :---: | :---: |
+|                                     Horizontal                                     |                                      Vertical                                      |
+| :--------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------: |
 | <img src="/img/ios-viewpager-scroll.gif" alt="iOS horizontal pager" width="260" /> | <img src="/img/ios-viewpager-vertical.gif" alt="iOS vertical pager" width="260" /> |
 
 ## Next steps

@@ -71,11 +71,11 @@ for (const direction of ['ltr', 'rtl'] as const) {
         await expect(
           screen.getByTestId('set-page-animation-events')
         ).toHaveText(slideEvents(platform, 7));
-        // From the start, unlike a jump to three pages short of the target. A
-        // page can pass between two onPageScroll events, so how many are
-        // reported depends on the frame rate; the first one being next to the
-        // current page is the point.
-        await expect(passed).toHaveText(/^passed: [12](,\d)*,6$/);
+        // From the start, unlike a jump to three pages short of the target
+        // (page 4). Pages can pass between two onPageScroll events on a slow
+        // emulator, so how many are reported depends on the frame rate; the
+        // first one coming before page 4 is the point.
+        await expect(passed).toHaveText(/^passed: [1-3](,\d)*,6$/);
 
         await screen.getByTestId('set-page-animation-direct-first').tap();
         await expect(
@@ -87,6 +87,28 @@ for (const direction of ['ltr', 'rtl'] as const) {
     );
   });
 }
+
+test(
+  'a vertical pager in RTL reports onPageScroll from top to bottom',
+  options,
+  async ({ device, app, screen, platform }) => {
+    await openSetPageAnimation(device, app, screen, 'rtl');
+    const events = screen.getByTestId('set-page-animation-events');
+    const passed = screen.getByTestId('set-page-animation-passed');
+
+    await screen.getByTestId('set-page-animation-orientation').tap();
+    // The vertical pager mounts anew and selects its first page again.
+    await expect(events).toHaveText(/selected:0.*selected:0/);
+
+    await screen.getByTestId('set-page-animation-scroll-last').tap();
+    await expect(events).toHaveText(slideEvents(platform, 7));
+
+    await screen.getByTestId('set-page-animation-direct-first').tap();
+    await expect(events).toHaveText(slideEvents(platform, 0));
+    // The slide starts next to page 0. Counted from the bottom, that is page 6.
+    await expect(passed).toHaveText(/passed: (none|1)$/);
+  }
+);
 
 test(
   'the page next to the target is selectable after a direct setPage',

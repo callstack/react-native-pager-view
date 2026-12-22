@@ -13,17 +13,6 @@ struct IdentifiablePlatformView: Identifiable, Equatable {
   }
 }
 
-extension PagerLayoutDirection {
-  var converted: LayoutDirection {
-    switch self {
-    case .ltr:
-      return .leftToRight
-    case .rtl:
-      return .rightToLeft
-    }
-  }
-}
-
 /// A `setPage` with the `direct` animation, see `PagerViewProvider.slideDirectly(to:after:)`.
 struct PageTransition {
   let id = UUID()
@@ -82,7 +71,7 @@ class PagerViewProps: ObservableObject {
       return
     }
     // The offset is physical, and a right-to-left layout mirrors it.
-    let physicalPage = layoutDirection == .rtl ? pageCount - 1 - page : page
+    let physicalPage = isRightToLeft ? pageCount - 1 - page : page
     guard Int((collectionView.contentOffset.x / pageSize).rounded()) == physicalPage else {
       return
     }
@@ -115,10 +104,16 @@ class PagerViewProps: ObservableObject {
     return min(max(currentPage, 0), children.count - 1)
   }
 
+  /// Whether the pages run right to left. A vertical pager runs top to bottom
+  /// in either layout direction, as on Android.
+  var isRightToLeft: Bool {
+    layoutDirection == .rtl && orientation == .horizontal
+  }
+
   /// A page counted the other way round, which only a right-to-left layout
   /// changes. Mirroring twice gives the page back, so this converts both ways.
   func mirroredPage(_ page: Int) -> Int {
-    guard !children.isEmpty, layoutDirection == .rtl else {
+    guard !children.isEmpty, isRightToLeft else {
       return page
     }
     return children.count - 1 - page

@@ -90,7 +90,7 @@ struct PagerView: View {
       .rotationEffect(isVertical ? .degrees(90) : .zero, anchor: .topLeading)
       .offset(x: isVertical ? proxy.size.width : 0)
       .ignoresSafeArea()
-      .environment(\.layoutDirection, props.layoutDirection.converted)
+      .environment(\.layoutDirection, props.isRightToLeft ? .rightToLeft : .leftToRight)
       .introspect(.tabView(style: .page), on: .iOS(.v14...)) { collectionView in
         self.collectionView = collectionView
         props.collectionView = collectionView
@@ -127,7 +127,7 @@ struct PagerView: View {
             props.mirroredPage(props.clampedCurrentPage)
           }
           scrollDelegate.isRightToLeft = { [props] in
-            props.layoutDirection == .rtl
+            props.isRightToLeft
           }
           scrollDelegate.onRest = { [props] restedPage in
             // The page is physical. Read it here, before a change to the
@@ -160,6 +160,10 @@ struct PagerView: View {
     // GeometryReader is the root since the vertical layout; without this it
     // honours the keyboard region and pages get framed to the shrunk proxy.
     .ignoresSafeArea()
+    // The rotation and offset that make a pager vertical are physical, so the
+    // layout around them must not mirror in a right-to-left app. The pages
+    // take their direction from the TabView's environment above.
+    .environment(\.layoutDirection, .leftToRight)
     .onAppear {
       // Apply initial prop values that .onChange won't catch
       // (.onChange only fires on changes, not on initial values)

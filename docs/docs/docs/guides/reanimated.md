@@ -1,6 +1,5 @@
 # Reanimated `onPageScroll` handler
 
-
 To handle `onPageScroll` on the UI thread with [Reanimated](https://docs.swmansion.com/react-native-reanimated/), build an event handler with `useEvent` and pass it to an animated `PagerView`:
 
 ```tsx

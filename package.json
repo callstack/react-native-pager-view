@@ -1,12 +1,24 @@
 {
   "name": "react-native-pager-view",
-  "version": "10.0.3",
+  "version": "10.0.4",
   "description": "React Native wrapper for Android and iOS ViewPager",
-  "main": "lib/commonjs/index",
-  "module": "lib/module/index",
-  "types": "lib/typescript/index.d.ts",
-  "react-native": "src/index",
+  "keywords": [
+    "android",
+    "ios",
+    "react-native"
+  ],
+  "homepage": "https://github.com/callstack/react-native-pager-view#readme",
+  "bugs": {
+    "url": "https://github.com/callstack/react-native-pager-view/issues"
+  },
+  "license": "MIT",
+  "author": "troZee <hello@callstack.com> (https://github.com/callstack)",
+  "repository": "https://github.com/callstack/react-native-pager-view",
   "source": "src/index",
+  "workspaces": [
+    "example",
+    "e2e"
+  ],
   "files": [
     "src",
     "lib",
@@ -25,17 +37,19 @@
     "!**/__mocks__",
     "!**/.*"
   ],
-  "packageManager": "bun@1.4.4",
-  "workspaces": [
-    "example",
-    "e2e"
-  ],
+  "main": "lib/commonjs/index",
+  "module": "lib/module/index",
+  "types": "lib/typescript/index.d.ts",
+  "react-native": "src/index",
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/"
+  },
   "scripts": {
     "test": "jest",
-    "typecheck": "tsc",
-    "lint": "eslint .",
-    "format": "prettier --write \"**/*.{js,ts,tsx}\"",
-    "format:check": "prettier --check \"**/*.{js,ts,tsx}\"",
+    "typecheck": "tsrs",
+    "lint": "oxlint .",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
     "prepare": "bob build",
     "release": "release-it",
     "release:next": "release-it --npm.tag=next --preRelease=rc",
@@ -50,66 +64,47 @@
     "e2e:ios": "bun run --cwd example build:ios && bun run example:ios:release && bun run e2e:test:ios",
     "e2e:android": "bun run --cwd example build:android && bun run example:android:release && bun run e2e:test:android"
   },
-  "keywords": [
-    "react-native",
-    "ios",
-    "android"
-  ],
-  "repository": "https://github.com/callstack/react-native-pager-view",
-  "author": "troZee <hello@callstack.com> (https://github.com/callstack)",
-  "license": "MIT",
-  "bugs": {
-    "url": "https://github.com/callstack/react-native-pager-view/issues"
-  },
-  "homepage": "https://github.com/callstack/react-native-pager-view#readme",
-  "publishConfig": {
-    "registry": "https://registry.npmjs.org/"
-  },
-  "swiftpmConfig": {
-    "name": "react-native-pager-view"
-  },
   "devDependencies": {
-    "@react-native/babel-preset": "0.88.0",
-    "@react-native/eslint-config": "0.88.0",
-    "@react-native/jest-preset": "0.88.0",
+    "@react-native/babel-preset": "0.89.1",
+    "@react-native/eslint-plugin": "0.89.1",
+    "@react-native/jest-preset": "0.89.1",
     "@release-it/conventional-changelog": "^2.0.0",
     "@testing-library/react-native": "^14.1.0",
     "@types/jest": "^29.5.13",
     "@types/react": "^19.2.0",
-    "@typescript/native": "npm:typescript@^7.0.2",
-    "eslint": "^9.39.0",
+    "eslint-plugin-eslint-comments": "^3.2.0",
+    "eslint-plugin-ft-flow": "^3.0.11",
+    "eslint-plugin-react-native": "^5.0.0",
     "jest": "^29.6.3",
-    "prettier": "2.8.8",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
     "react": "19.3.0",
-    "react-native": "0.88.0",
+    "react-native": "0.89.1",
     "react-native-builder-bob": "^0.43.1",
     "release-it": "^14.2.2",
     "test-renderer": "^1.3.0",
-    "typescript": "npm:@typescript/typescript6@^6.0.2"
+    "tsrs": "^7.1.0"
   },
   "peerDependencies": {
     "react": "*",
     "react-native": "*"
   },
+  "overrides": {
+    "react-native-pager-view": "link:."
+  },
   "jest": {
-    "preset": "@react-native/jest-preset",
-    "transformIgnorePatterns": [
-      "node_modules/(?!\\.pnpm|((jest-)?react-native|@react-native(-community)?)/)"
-    ],
     "modulePathIgnorePatterns": [
       "<rootDir>/example/",
       "<rootDir>/e2e/",
       "<rootDir>/lib/",
       "<rootDir>/docs/"
+    ],
+    "preset": "@react-native/jest-preset",
+    "transformIgnorePatterns": [
+      "node_modules/(?!\\.pnpm|((jest-)?react-native|@react-native(-community)?)/)"
     ]
   },
-  "prettier": {
-    "quoteProps": "consistent",
-    "singleQuote": true,
-    "tabWidth": 2,
-    "trailingComma": "es5",
-    "useTabs": false
-  },
+  "packageManager": "bun@1.4.4",
   "codegenConfig": {
     "name": "pagerview",
     "type": "components",
@@ -135,13 +130,12 @@
         "typescript",
         {
           "project": "tsconfig.build.json",
-          "tsc": "node_modules/@typescript/native/bin/tsc"
+          "tsc": "node_modules/tsrs/bin/tsrs"
         }
       ]
     ]
   },
-  "overrides": {
-    "eslint-plugin-ft-flow": "^3.0.11",
-    "react-native-pager-view": "link:."
+  "swiftpmConfig": {
+    "name": "react-native-pager-view"
   }
 }

@@ -8,13 +8,13 @@
     "test:ios": "e2e run --target ios",
     "test:android": "e2e run --target android",
     "list": "e2e list",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsrs --noEmit"
   },
   "devDependencies": {
     "@e2e-dev/github": "^0.4.5",
     "@e2e-dev/mobile": "^0.12.7",
     "@types/node": "^26.6.5",
     "e2e": "^0.23.1",
-    "typescript": "^7.0.2"
+    "tsrs": "^7.1.0"
   }
 }
