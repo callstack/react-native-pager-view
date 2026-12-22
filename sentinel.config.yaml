@@ -5,3 +5,29 @@ reviewers:
 
 review:
   thinking_effort: high
+
+# What `@apex-sentinel verify` installs: the example app that CI builds for the
+# pull request (.github/workflows/ci.yml, through android.yml and ios.yml).
+verify_target:
+  # Run on every verification, whatever the pull request changes.
+  checks:
+    - title: Home lists the examples
+      text: "The app starts on a screen titled 'PagerView' with no error screen, and under 'Fundamental Examples' its first two rows are 'Basic Example' and 'Vertical Basic Example'."
+    - title: Basic pager swipes
+      text: "'Basic Example' opens on 'page number 0' with the counter '01 / 10', and swiping the page to the left shows 'page number 1' and '02 / 10'."
+    - title: Basic pager buttons
+      text: "On 'Basic Example', tapping Last shows 'page number 9' and '10 / 10', and tapping Start then shows 'page number 0' and '01 / 10'."
+    - title: Vertical pager swipes
+      text: "'Vertical Basic Example' opens on 'page number 0', and swiping the page up shows 'page number 1' and '02 / 10'."
+    - title: Nested pagers
+      text: "On 'Nested PagerView Example', swiping the first page to the left shows the second page, which holds 'Horizontal page number 0' and 'Vertical page number 0'."
+    - title: Material top tabs
+      text: "On 'MaterialTopBarExample', tapping Login shows the tabs Tab1 and Tab2 with 'List item 0' below, and tapping Tab2 shows a Logout button."
+    - title: Lazy pager mounts pages
+      text: "'Lazy PagerView Example' opens on 'Mounted page 1' with '01 / 20' and a mounted count of 2, and tapping Next shows 'Mounted page 2', '02 / 20' and a mounted count of 3."
+  ios:
+    app: { bundle_id: com.pagerviewexample, device: iPhone 17 }
+    build: { pipeline: ci.yml, artifact: example-app-ios }
+  android:
+    app: { bundle_id: com.pagerviewexample, device: Pixel 9 }
+    build: { pipeline: ci.yml, artifact: example-app-android }
