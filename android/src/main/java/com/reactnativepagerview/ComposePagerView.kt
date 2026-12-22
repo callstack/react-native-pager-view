@@ -111,6 +111,7 @@ class ComposePagerView(context: Context) : FrameLayout(context) {
   private var lastEmittedScrollState: String? = null
   private var lastEmittedPageSelected: Int? = null
   private var isInComposeLayoutPass = false
+  private var isPendingComposeLayout = false
 
   init {
     id = View.generateViewId()
@@ -261,11 +262,12 @@ class ComposePagerView(context: Context) : FrameLayout(context) {
   // TextInput's autoFocus, can resize the pager synchronously. Measuring or laying out the
   // ComposeView from inside its own pass throws (see #1263), so do it once the pass is over.
   private inline fun <T> inComposeLayoutPass(block: () -> T): T {
+    val outerPass = isInComposeLayoutPass
     isInComposeLayoutPass = true
     try {
       return block()
     } finally {
-      isInComposeLayoutPass = false
+      isInComposeLayoutPass = outerPass
     }
   }
 
@@ -277,7 +279,14 @@ class ComposePagerView(context: Context) : FrameLayout(context) {
   }
 
   private fun deferComposeLayout() {
+    // One pass measures and then lays out, so several triggers ask for the same deferred
+    // layout. The first one to arrive schedules it, the rest are already covered.
+    if (isPendingComposeLayout) {
+      return
+    }
+    isPendingComposeLayout = true
     post {
+      isPendingComposeLayout = false
       if (composeView?.hasComposition == true) {
         measureAndLayoutComposeView()
       }

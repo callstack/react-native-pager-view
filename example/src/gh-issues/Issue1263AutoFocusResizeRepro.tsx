@@ -24,18 +24,20 @@ function Repro() {
   const { setInputHandlers } = useKeyboardContext();
   const pagerRef = useRef<PagerView>(null);
   const containerRef = useAnimatedRef<Animated.View>();
-  const isShrunk = useSharedValue(false);
+  const shrunkFor = useSharedValue<number | null>(null);
   const [key, setKey] = useState(0);
   const [selectedPage, setSelectedPage] = useState<number | null>(null);
 
   const handler = useEvent<FocusedInputLayoutChangedEvent>(
     (event) => {
       'worklet';
-      if (event.target === -1) {
+      // The resize below moves the input, which re-emits this event. Resize each
+      // input once, or the container oscillates between the two heights.
+      if (event.target === -1 || event.target === shrunkFor.value) {
         return;
       }
-      isShrunk.value = !isShrunk.value;
-      setNativeProps(containerRef, { height: isShrunk.value ? 300 : 400 });
+      shrunkFor.value = event.target;
+      setNativeProps(containerRef, { height: 300 });
     },
     ['onFocusedInputLayoutChanged']
   );
