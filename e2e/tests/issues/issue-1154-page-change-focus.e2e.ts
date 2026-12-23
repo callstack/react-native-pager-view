@@ -32,6 +32,13 @@ async function expectStatus(
   );
 }
 
+/** Checks that the last idle report names `page`. */
+async function expectLastIdleAt(screen: Screen, page: number): Promise<void> {
+  await expect(screen.getByTestId('issue-1154-events')).toHaveText(
+    new RegExp(`state idle at ${page}(?!.*state idle)`)
+  );
+}
+
 /** Waits for the pager to report that it has stopped on `page`. */
 async function expectIdleAt(screen: Screen, page: number): Promise<void> {
   await expect(screen.getByTestId('issue-1154-events')).toHaveText(
@@ -135,14 +142,15 @@ test(
 
     // Focused right after setPage, before the pager has settled. The status
     // reads right as the slide starts, so the second check waits out the
-    // settle, where a late blur or an overshoot would show. The keyboard
-    // reopening ends this slide's scroll early, at page 0, so its idle report
-    // is no use as a signal here.
+    // settle, where a late blur or an overshoot would show.
     await screen.getByTestId('issue-1154-mode-onPress').tap();
     await screen.getByTestId('issue-1154-go-1').tap();
     await expectStatus(screen, platform, 1, 'input 1');
     await wait(SETTLE_MS);
     await expectStatus(screen, platform, 1, 'input 1');
+    if (platform === 'ios') {
+      await expectLastIdleAt(screen, 1);
+    }
   }
 );
 
@@ -190,12 +198,11 @@ test(
     await focusInputOnPage(device, app, screen, platform, 0);
 
     // The second command goes back a page, so an overshoot lands on page 0
-    // where this can see it. An idle report names the page the pager had
-    // reached when it went out, which for an interrupted slide need not be the
-    // one asked for, so the wait is the settle rather than that report.
+    // where this can see it.
     await screen.getByTestId('issue-1154-go-2-then-1').tap();
     await wait(SETTLE_MS);
     await expectStatus(screen, platform, 1, 'none');
+    await expectLastIdleAt(screen, 1);
   }
 );
 
@@ -234,14 +241,12 @@ test(
 
     // The first command focuses page 1's input as it leaves page 0, and the
     // second one redirects to page 2 while that slide runs, so the focus lands
-    // on a page the pager has already left. An overshoot lands on page 3. The
-    // landing reports an idle of its own, but it can name a page the slide
-    // passed through, so the wait is the settle and the page comes from the
-    // selection, which an overshoot changes.
+    // on a page the pager has already left. An overshoot lands on page 3.
     await screen.getByTestId('issue-1154-mode-onPress').tap();
     await screen.getByTestId('issue-1154-go-1-then-2').tap();
     await wait(SETTLE_MS);
     await expectStatus(screen, platform, 2, 'none');
+    await expectLastIdleAt(screen, 2);
   }
 );
 

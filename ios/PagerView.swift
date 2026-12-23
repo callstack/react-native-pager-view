@@ -61,6 +61,8 @@ struct PagerView: View {
       guard props.children.indices.contains(transition.targetPage) else {
         props.pageTransition = nil
         delegate?.onPageSelected(position: props.currentPage)
+        // Idle waited for this slide.
+        props.scrollDelegate?.emitIdleOnceSettled(props.collectionView, stoppedByUser: false)
         return
       }
       props.pageTransition?.isSliding = true
@@ -120,12 +122,12 @@ struct PagerView: View {
         // (or a proxy forwarding back to it). Either way the delegate chain
         // becomes a cycle and recurses until the stack overflows.
         if scrollDelegate.installedCollectionView !== collectionView {
+          scrollDelegate.leaveInstalledCollectionView()
           scrollDelegate.originalDelegate = collectionView.delegate
           scrollDelegate.delegate = delegate
           scrollDelegate.installedCollectionView = collectionView
-          scrollDelegate.selectedPage = { [props] in
-            props.mirroredPage(props.clampedCurrentPage)
-          }
+          scrollDelegate.isOnSelectedPage = { [props] in props.isOnSelectedPage($0) }
+          props.scrollDelegate = scrollDelegate
           scrollDelegate.onRest = { [props] restedPage in
             // The page is physical. Read it here, before a change to the
             // pages can shift what it mirrors to.
@@ -144,12 +146,15 @@ struct PagerView: View {
             }
           }
           collectionView.delegate = scrollDelegate
+          // The slide that owed idle went with the collection view it ran in.
+          scrollDelegate.emitIdleOnceSettled(collectionView, stoppedByUser: false)
         }
 
         gestureObserver.attach(to: collectionView)
         // iOS 15 only, see PagerViewIOS15Compat.swift (delete together with the iOS 15 support).
         PagerViewIOS15Compat.attachGestureObserver(gestureObserver, to: collectionView)
         gestureObserver.currentPage = props.currentPage
+        gestureObserver.scrollDelegate = scrollDelegate
         gestureObserver.layoutDirection = props.layoutDirection
         gestureObserver.orientation = props.orientation
       }
@@ -189,10 +194,15 @@ struct PagerView: View {
       if let transition = props.pageTransition,
          !transition.isSliding,
          transition.passingPage == newValue {
-        slide(transition)
         return
       }
       delegate?.onPageSelected(position: newValue)
+    }
+    // Commands sent together can leave the selection as it was, which starts no slide.
+    .onChange(of: props.pageTransition?.id) { _ in
+      if let transition = props.pageTransition {
+        slide(transition)
+      }
     }
     .onChange(of: props.scrollEnabled) { newValue in
       applyScrollEnabled(newValue)

@@ -66,8 +66,7 @@ final class PagerViewProvider: UIView, RNCPagerViewProviding {
     guard index >= 0 && index <= props.children.count else {
       return
     }
-    // Pages that change during a slide are carried along with it, which can
-    // leave the pager a page too far.
+    // A slide carries changed pages along, which can end it a page too far.
     props.collectionView?.cutRunningSlideShort()
     props.children.insert(IdentifiablePlatformView(child), at: index)
   }
@@ -236,10 +235,8 @@ final class PagerViewProvider: UIView, RNCPagerViewProviding {
     case .direct:
       slideDirectly(to: index, after: previousTransition)
     }
-    // Only a plain selection change can be skipped by TabView: a two-step
-    // direct slide starts its animation from `PagerView.slide`. Checked on the
-    // next pass, once the commands sent together have settled the selection.
-    if props.pageTransition == nil && props.currentPage != previousPage {
+    // TabView can skip this page. Commands sent together settle by the next pass.
+    if props.pageTransition == nil && (props.currentPage != previousPage || previousTransition != nil) {
       DispatchQueue.main.async { [props] in
         props.scrollToSelectionSkippedMidSlide(index, animated: animation != .none)
       }
