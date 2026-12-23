@@ -126,6 +126,9 @@ struct PagerView: View {
           scrollDelegate.selectedPage = { [props] in
             props.mirroredPage(props.clampedCurrentPage)
           }
+          scrollDelegate.isRightToLeft = { [props] in
+            props.isRightToLeft
+          }
           scrollDelegate.onRest = { [props] restedPage in
             // The page is physical. Read it here, before a change to the
             // pages can shift what it mirrors to.
