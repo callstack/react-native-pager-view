@@ -6,10 +6,30 @@
 
 #import <React/RCTConstants.h>
 #import <React/RCTFabricComponentsPlugins.h>
+#import <react/featureflags/ReactNativeFeatureFlags.h>
 
+#import "RCTOnPageScrollEvent.h"
 #import "RNCPagerViewProviding.h"
 
 using namespace facebook::react;
+
+// The Objective-C Native Animated module only learns about events from this
+// notification. It is the default up to React Native 0.88, where
+// cxxNativeAnimatedEnabled is off. RCTScrollViewComponentView does the same for
+// onScroll. Remove it once every supported version uses C++ Native Animated.
+static void
+RCTSendPageScrollEventForNativeAnimations_DEPRECATED(NSInteger tag, NSInteger position, double offset)
+{
+  if (ReactNativeFeatureFlags::cxxNativeAnimatedEnabled()) {
+    return;
+  }
+  RCTOnPageScrollEvent *event = [[RCTOnPageScrollEvent alloc] initWithReactTag:@(tag)
+                                                                      position:@(position)
+                                                                        offset:@(offset)];
+  [[NSNotificationCenter defaultCenter] postNotificationName:RCTNotifyEventDispatcherObserversOfEvent_DEPRECATED
+                                                      object:nil
+                                                    userInfo:@{@"event": event}];
+}
 
 @interface RNCPagerViewComponentView () <RCTRNCViewPagerViewProtocol, PagerViewProviderDelegate>
 @end
@@ -103,6 +123,8 @@ using namespace facebook::react;
   // reuse. C++ Native Animated reads folly::dynamic payloads only, not the typed
   // onPageScroll, so this one dispatch feeds both JS and Animated.event.
   eventEmitter->dispatchEvent("pageScroll", folly::dynamic::object("position", static_cast<double>(position))("offset", offset));
+
+  RCTSendPageScrollEventForNativeAnimations_DEPRECATED(self.tag, position, offset);
 }
 
 - (void)onPageSelectedWithPosition:(NSInteger)position {
