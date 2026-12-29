@@ -58,6 +58,7 @@ export function SetPageAnimationExample() {
           onPress={() => go(0, 'scroll')}
         />
         <Button
+          testID="set-page-animation-orientation"
           title={isVertical ? 'vertical' : 'horizontal'}
           onPress={() => setIsVertical((vertical) => !vertical)}
         />

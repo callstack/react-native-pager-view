@@ -8,6 +8,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.FrameLayout
@@ -812,6 +813,20 @@ class ComposePagerView(context: Context) : FrameLayout(context) {
   // all can't place the cursor (see #1229). Pass that on once the pager has dispatched the touch.
   private inner class PageContainer(context: Context) : FrameLayout(context) {
     private var allowsInterceptAfterDispatch = false
+
+    // Compose 1.7 gives every page a global focus listener on the window and
+    // drops it only when the page's view leaves that window. A screen closing
+    // under react-native-screens keeps its views attached through the exit
+    // animation, so the node detaches first and the listener outlives the pager,
+    // holding the page, the pager and the closed screen (issue #1286). Compose
+    // 1.8 drops the listener in onDetach itself and stops registering as an
+    // attach listener, so this does nothing there.
+    override fun removeOnAttachStateChangeListener(listener: View.OnAttachStateChangeListener?) {
+      super.removeOnAttachStateChangeListener(listener)
+      if (listener is ViewTreeObserver.OnGlobalFocusChangeListener) {
+        viewTreeObserver.removeOnGlobalFocusChangeListener(listener)
+      }
+    }
 
     override fun requestDisallowInterceptTouchEvent(disallowIntercept: Boolean) {
       allowsInterceptAfterDispatch = !disallowIntercept && isDispatchingTouch

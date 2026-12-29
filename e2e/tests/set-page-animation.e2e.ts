@@ -62,6 +62,28 @@ for (const direction of ['ltr', 'rtl'] as const) {
 }
 
 test(
+  'a vertical pager in RTL reports onPageScroll from top to bottom',
+  options,
+  async ({ device, app, screen, platform }) => {
+    await openSetPageAnimation(device, app, screen, 'rtl');
+    const events = screen.getByTestId('set-page-animation-events');
+    const passed = screen.getByTestId('set-page-animation-passed');
+
+    await screen.getByTestId('set-page-animation-orientation').tap();
+    // The vertical pager mounts anew and selects its first page again.
+    await expect(events).toHaveText(/selected:0.*selected:0/);
+
+    await screen.getByTestId('set-page-animation-scroll-last').tap();
+    await expect(events).toHaveText(slideEvents(platform, 7));
+
+    await screen.getByTestId('set-page-animation-direct-first').tap();
+    await expect(events).toHaveText(slideEvents(platform, 0));
+    // The slide starts next to page 0. Counted from the bottom, that is page 6.
+    await expect(passed).toHaveText(/passed: (none|1)$/);
+  }
+);
+
+test(
   'the page next to the target is selectable after a direct setPage',
   options,
   async ({ device, app, screen, platform }) => {

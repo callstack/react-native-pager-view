@@ -1,6 +1,7 @@
 import { freshAppBeforeEach, test } from './support/test.ts';
 import {
   expectActivePage,
+  expectPageFillsPager,
   openBasicPager,
   verifyControls,
   verifySwipeToNextPage,
@@ -33,6 +34,18 @@ test.describe('basic pager', { tags: ['basic-pager'] }, () => {
     }) => {
       await openBasicPager(device, app, screen, 'horizontal', 'rtl');
       await verifySwipeToNextPage(screen, 'horizontal', 'left');
+      await expectActivePage(screen, 1);
+    });
+
+    // A vertical pager runs top to bottom in either direction, as on Android.
+    test('pages vertically with the same gesture', async ({
+      device,
+      app,
+      screen,
+    }) => {
+      await openBasicPager(device, app, screen, 'vertical', 'rtl');
+      await expectPageFillsPager(screen, 'vertical');
+      await verifySwipeToNextPage(screen, 'vertical', 'down');
       await expectActivePage(screen, 1);
     });
   });

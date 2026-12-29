@@ -65,9 +65,21 @@ jobs:
       - name: Build release APK
         run: |
           ccache --zero-stats
-          ./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64 --build-cache
+          ./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64,arm64-v8a --build-cache
           ccache --show-stats
         working-directory: example/android
+
+      # The build Sentinel's `verify` installs (`verify_target` in
+      # sentinel.config.yaml). x86_64 is for the emulator below, arm64-v8a for
+      # the emulators Sentinel runs on Apple silicon.
+      - name: Upload example app
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: example-app-android
+          path: example/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
 
       - name: AVD cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

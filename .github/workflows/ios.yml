@@ -112,6 +112,26 @@ jobs:
           bun example:ios:release --udid "$SIM_UDID" --extra-params "C_COMPILER_LAUNCHER=$(command -v ccache) CLANG_ENABLE_EXPLICIT_MODULES_WITH_COMPILER_LAUNCHER=YES ONLY_ACTIVE_ARCH=YES"
           ccache --show-stats -v
 
+      # The build Sentinel's `verify` installs (`verify_target` in
+      # sentinel.config.yaml). GitHub serves an artifact as a zip, and
+      # agent-device installs a zip only when it is laid out like an .ipa, so
+      # the app goes under Payload/.
+      - name: Stage example app
+        if: ${{ !inputs.spm }}
+        run: |
+          app=$(ls -d ~/Library/Developer/Xcode/DerivedData/PagerViewExample-*/Build/Products/Release-iphonesimulator/PagerViewExample.app | head -1)
+          mkdir -p "$RUNNER_TEMP/example-app/Payload"
+          cp -R "$app" "$RUNNER_TEMP/example-app/Payload/"
+
+      - name: Upload example app
+        if: ${{ !inputs.spm }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: example-app-ios
+          path: ${{ runner.temp }}/example-app/
+          if-no-files-found: error
+          retention-days: 7
+
       # The runner depends only on agent-device and Xcode, not on bun.lock.
       - name: Resolve agent-device runner cache key
         id: agent-device
