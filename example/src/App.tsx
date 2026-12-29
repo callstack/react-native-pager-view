@@ -74,6 +74,7 @@ import { Issue1196SetPageAfterAddRepro } from './gh-issues/Issue1196SetPageAfter
 import { Issue1199ScrollStateRepro } from './gh-issues/Issue1199ScrollStateRepro';
 import { Issue1202BlankPageRepro } from './gh-issues/Issue1202BlankPageRepro';
 import { Issue1205DiagonalSwipeRepro } from './gh-issues/Issue1205DiagonalSwipeRepro';
+import { Issue1222NativeStackTabRepro } from './gh-issues/Issue1222NativeStackTabRepro';
 import { Issue1223SlideDuringResizeRepro } from './gh-issues/Issue1223SlideDuringResizeRepro';
 import { Issue1229TextInputCursorRepro } from './gh-issues/Issue1229TextInputCursorRepro';
 import { Issue1230PagerBetweenPagesRepro } from './gh-issues/Issue1230PagerBetweenPagesRepro';
@@ -249,6 +250,10 @@ const sections: { title: string; data: Example[] }[] = [
       {
         component: Issue1205DiagonalSwipeRepro,
         name: 'Issue #1205 Diagonal Swipe Repro',
+      },
+      {
+        component: Issue1222NativeStackTabRepro,
+        name: 'Issue #1222 Native Stack Tab Repro',
       },
       {
         component: Issue1223SlideDuringResizeRepro,

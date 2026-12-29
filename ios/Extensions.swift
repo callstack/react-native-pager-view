@@ -33,7 +33,7 @@ class PageChildViewController: UIViewController {
     super.viewDidLoad()
     view.backgroundColor = .clear
     if let wrappedView {
-      view.addSubview(wrappedView)
+      attach(wrappedView)
     }
   }
 
@@ -47,7 +47,7 @@ class PageChildViewController: UIViewController {
     }
     wrappedView = newView
     if let newView, isViewLoaded {
-      view.addSubview(newView)
+      attach(newView)
     }
   }
 
@@ -57,7 +57,58 @@ class PageChildViewController: UIViewController {
     guard let wrappedView, wrappedView.superview == nil else {
       return
     }
-    view.addSubview(wrappedView)
+    attach(wrappedView)
+  }
+
+  /// Moves a page view into this controller's view, together with the view
+  /// controllers the page holds that another page host contains, such as a
+  /// react-native-screens stack.
+  ///
+  /// Those controllers become children of the page's host when they mount,
+  /// and nothing moves them afterwards. When SwiftUI hosts the page in another
+  /// controller, UIKit raises `UIViewControllerHierarchyInconsistency` once
+  /// the page enters a window under a controller that is not their parent.
+  /// `addChild` raises the same exception while the page still sits in the
+  /// old host's view, so the order is: controllers out, page out, controllers
+  /// in, page in.
+  ///
+  /// Controllers that something other than a page host contains, or that
+  /// have no parent, stay as they are. A controller without a parent passes
+  /// UIKit's hierarchy check, and a react-native-screens stack adds itself to
+  /// the closest controller when it enters a window.
+  private func attach(_ pageView: UIView) {
+    let moving = Self.outermostControllers(in: pageView).filter {
+      $0.parent is PageChildViewController && $0.parent !== self
+    }
+    guard !moving.isEmpty else {
+      view.addSubview(pageView)
+      return
+    }
+    for controller in moving {
+      controller.willMove(toParent: nil)
+      controller.removeFromParent()
+    }
+    pageView.removeFromSuperview()
+    // The callbacks above may have given a controller a new parent or taken
+    // its view out of the page.
+    let adopted = moving.filter {
+      $0.parent == nil && $0.viewIfLoaded?.isDescendant(of: pageView) == true
+    }
+    for controller in adopted {
+      addChild(controller)
+    }
+    view.addSubview(pageView)
+    for controller in adopted {
+      controller.didMove(toParent: self)
+    }
+  }
+
+  /// The outermost view controllers whose views are `view` or inside it.
+  private static func outermostControllers(in view: UIView) -> [UIViewController] {
+    if let controller = view.next as? UIViewController, controller.viewIfLoaded === view {
+      return [controller]
+    }
+    return view.subviews.flatMap(outermostControllers(in:))
   }
 
   override func viewDidLayoutSubviews() {
