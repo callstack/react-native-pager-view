@@ -22,6 +22,7 @@ import react_native_pager_view
  */
 final class PagerGestureObserver: NSObject {
   var currentPage = 0
+  weak var scrollDelegate: PagerScrollDelegate?
   var layoutDirection: PagerLayoutDirection = .ltr
   var orientation: UICollectionView.ScrollDirection = .horizontal
 
@@ -242,15 +243,20 @@ private extension PagerGestureObserver {
     let superImplementation = unsafeBitCast(method_getImplementation(method), to: SetContentOffset.self)
 
     let override: @convention(block) (AnyObject, CGPoint, Bool) -> Void = { object, offset, animated in
-      if let scrollView = object as? UIScrollView {
-        // Any other scroll takes the pager over from the slide. UIKit reports
-        // the slide's end from inside the call below.
-        if let slide = scrollView.runningSlide, abs(slide.target.x - offset.x) >= 1 {
-          scrollView.runningSlide = nil
-        }
-        scrollView.animatedScrollTarget = animated ? offset : nil
+      guard let scrollView = object as? UIScrollView else {
+        return
       }
+      // Any other scroll takes the pager over from the slide. UIKit reports
+      // the slide's end from inside the call below.
+      if let slide = scrollView.runningSlide, abs(slide.target.x - offset.x) >= 1 {
+        scrollView.runningSlide = nil
+      }
+      scrollView.animatedScrollTarget = nil
       superImplementation(object, selector, offset, animated)
+      // UIKit ends a scroll inside the call when it has nowhere to go or no window.
+      if animated && abs(offset.x - scrollView.contentOffset.x) >= 1 {
+        scrollView.animatedScrollTarget = offset
+      }
     }
 
     class_addMethod(
@@ -295,15 +301,12 @@ private extension PagerGestureObserver {
       }
       collectionView.runningSlide = nil
       superImplementation(object, selector, indexPath, position, animated)
-      // UIKit starts nothing, and reports no end, for an offset already shown.
-      if animated,
-         let target = collectionView.animatedScrollTarget,
-         abs(target.x - collectionView.contentOffset.x) >= 1 {
-        collectionView.runningSlide = PagerSlide(
-          item: indexPath.item,
-          target: target,
-          pageLength: collectionView.bounds.width
-        )
+      if animated {
+        collectionView.trackSlide(to: indexPath.item, pageLength: collectionView.bounds.width)
+      }
+      if collectionView.runningSlide != nil {
+        let observer = objc_getAssociatedObject(collectionView, &PagerGestureObserver.associationKey)
+        (observer as? PagerGestureObserver)?.scrollDelegate?.isIdleOwed = true
       }
     }
 
@@ -354,9 +357,17 @@ extension UIScrollView {
       return
     }
     runningSlide = nil
-    if slide.needsSettling {
-      setContentOffset(slide.target, animated: abs(contentOffset.x - slide.target.x) > 4)
+    guard slide.needsSettling else {
+      return
     }
+    setContentOffset(slide.target, animated: abs(contentOffset.x - slide.target.x) > 4)
+    // The rest of the way is a slide too, which leaving the window has to end.
+    trackSlide(to: slide.item, pageLength: slide.pageLength)
+  }
+
+  /// Records the animated scroll that has just started, if any, as the slide to `item`.
+  func trackSlide(to item: Int, pageLength: CGFloat) {
+    runningSlide = animatedScrollTarget.map { PagerSlide(item: item, target: $0, pageLength: pageLength) }
   }
 
   /// Ends the running slide on its page at once.

@@ -34,6 +34,7 @@ class PagerViewProps: ObservableObject {
   @Published var pageTransition: PageTransition?
   /// Not published: holding it must not re-render the pager.
   weak var collectionView: UICollectionView?
+  weak var scrollDelegate: PagerScrollDelegate?
 
   /// While a slide runs, TabView writes the page nearest the offset into the
   /// selection, which overwrites a new one before TabView acts on it. Stopping
@@ -59,7 +60,7 @@ class PagerViewProps: ObservableObject {
           page == currentPage,
           pageTransition == nil,
           let collectionView,
-          !collectionView.isTracking,
+          !collectionView.isDragging,
           !collectionView.isDecelerating,
           collectionView.numberOfSections > 0 else {
       return
@@ -82,17 +83,42 @@ class PagerViewProps: ObservableObject {
     if let heading = collectionView.animatedScrollTarget, abs(heading.x - target.x) < 1 {
       return
     }
-    // Already there, with nothing running that could move it on.
+    // Already there, with nothing running that could move it on or report idle.
     if collectionView.animatedScrollTarget == nil && abs(collectionView.contentOffset.x - target.x) < 1 {
+      scrollDelegate?.emitIdleOnceSettled(collectionView, stoppedByUser: false)
       return
     }
-    // An animated scroll to the offset already shown does nothing and leaves
-    // the old slide running, so a slide crossing the page exactly is stopped.
-    let slides = animated && abs(collectionView.contentOffset.x - target.x) >= 1
-    collectionView.setContentOffset(target, animated: slides)
-    if slides {
-      collectionView.runningSlide = PagerSlide(item: page, target: target, pageLength: pageSize)
+    // An animated scroll to the offset already shown starts nothing.
+    collectionView.setContentOffset(target, animated: animated && abs(collectionView.contentOffset.x - target.x) >= 1)
+    collectionView.trackSlide(to: page, pageLength: pageSize)
+  }
+
+  func isOnSelectedPage(_ scrollView: UIScrollView?) -> Bool {
+    // iOS 15 pages through other scroll views and can stop between pages.
+    guard #available(iOS 16, *) else {
+      return true
     }
+    // A direct slide selects its passing page until it starts.
+    if pageTransition?.isSliding == false {
+      return false
+    }
+    // A pager without pages scrolls to none, so idle cannot wait.
+    guard !children.isEmpty else {
+      return true
+    }
+    guard let collectionView = scrollView as? UICollectionView else {
+      return false
+    }
+    // A pager without a size scrolls to no page either.
+    guard collectionView.numberOfSections > 0, collectionView.frame.width > 0 else {
+      return true
+    }
+    // A changed page count rebuilds the collection view, and the new one asks again.
+    guard collectionView.numberOfItems(inSection: 0) == children.count else {
+      return false
+    }
+    let offset = CGFloat(mirroredPage(clampedCurrentPage)) * collectionView.frame.width
+    return abs(collectionView.contentOffset.x - offset) < 1
   }
 
   /// The page the selection names, held inside the pages that exist. Nothing
