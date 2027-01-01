@@ -15,10 +15,15 @@ import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.TextView
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.rememberSplineBasedDecay
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.LocalOverscrollConfiguration
+import androidx.compose.foundation.gestures.TargetedFlingBehavior
+import androidx.compose.foundation.gestures.snapping.SnapLayoutInfoProvider
+import androidx.compose.foundation.gestures.snapping.snapFlingBehavior
 import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.pager.HorizontalPager
@@ -31,11 +36,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -99,6 +106,7 @@ class ComposePagerView(context: Context) : FrameLayout(context) {
   private var touchSlop = 0
   private var initialTouchX = 0f
   private var initialTouchY = 0f
+  private var dragDistance = 0f
   private var isGestureResolved = false
   private var isGestureAcross = false
   private var didStartNativeGesture = false
@@ -183,11 +191,15 @@ class ComposePagerView(context: Context) : FrameLayout(context) {
       MotionEvent.ACTION_DOWN -> {
         initialTouchX = event.rawX
         initialTouchY = event.rawY
+        dragDistance = 0f
         isGestureResolved = false
       }
       MotionEvent.ACTION_MOVE -> if (!isGestureResolved) resolveGesture(event)
       MotionEvent.ACTION_UP,
       MotionEvent.ACTION_CANCEL -> {
+        if (event.actionMasked == MotionEvent.ACTION_UP) {
+          dragDistance = distanceFromInitialTouch(event)
+        }
         if (didStartNativeGesture && event.actionMasked == MotionEvent.ACTION_UP) {
           NativeGestureUtil.notifyNativeGestureEnded(this, event)
         }
@@ -479,16 +491,18 @@ class ComposePagerView(context: Context) : FrameLayout(context) {
       return
     }
 
-    val delta = if (orientationState.value == Orientation.Horizontal) {
-      event.rawX - initialTouchX
-    } else {
-      event.rawY - initialTouchY
-    }
-    if (delta.absoluteValue >= touchSlop) {
+    if (distanceFromInitialTouch(event).absoluteValue >= touchSlop) {
       didStartNativeGesture = true
       NativeGestureUtil.notifyNativeGestureStarted(this, event)
     }
   }
+
+  private fun distanceFromInitialTouch(event: MotionEvent): Float =
+    if (orientationState.value == Orientation.Horizontal) {
+      event.rawX - initialTouchX
+    } else {
+      event.rawY - initialTouchY
+    }
 
   private fun canScrollInDirection(direction: Int): Boolean {
     if (!scrollEnabledState.value || pages.size <= 1 || direction == 0) {
@@ -677,6 +691,7 @@ class ComposePagerView(context: Context) : FrameLayout(context) {
       }
     }
 
+    val flingBehavior = rememberPageFlingBehavior(pagerState)
     val pageSpacing = pageMarginState.value.dp
     val beyondViewportPageCount = getBeyondViewportPageCount()
     // Key pages by their React tag, so the visible page stays put and its new index is
@@ -693,6 +708,7 @@ class ComposePagerView(context: Context) : FrameLayout(context) {
         VerticalPager(
           state = pagerState,
           modifier = Modifier.fillMaxSize(),
+          flingBehavior = flingBehavior,
           pageSpacing = pageSpacing,
           userScrollEnabled = scrollEnabledState.value,
           beyondViewportPageCount = beyondViewportPageCount,
@@ -704,6 +720,7 @@ class ComposePagerView(context: Context) : FrameLayout(context) {
         HorizontalPager(
           state = pagerState,
           modifier = Modifier.fillMaxSize(),
+          flingBehavior = flingBehavior,
           pageSpacing = pageSpacing,
           userScrollEnabled = scrollEnabledState.value,
           beyondViewportPageCount = beyondViewportPageCount,
@@ -712,6 +729,53 @@ class ComposePagerView(context: Context) : FrameLayout(context) {
           Page(page)
         }
       }
+    }
+  }
+
+  // Replaces PagerDefaults.flingBehavior to use the drag measured by this view. Compose ends a drag
+  // only on an UP, not on a CANCEL: after a ScrollView around the pager takes over a touch, the next
+  // slow swipe is measured from that touch's DOWN and can snap back.
+  @Composable
+  private fun rememberPageFlingBehavior(state: PagerState): TargetedFlingBehavior {
+    val density = LocalDensity.current
+    val decay = rememberSplineBasedDecay<Float>()
+    return remember(state, density, decay) {
+      val minFlingVelocity = with(density) { MIN_FLING_VELOCITY.toPx() }
+      snapFlingBehavior(
+        snapLayoutInfoProvider = object : SnapLayoutInfoProvider {
+          override fun calculateApproachOffset(velocity: Float, decayOffset: Float) = 0f
+
+          override fun calculateSnapOffset(velocity: Float) =
+            snapOffset(state, velocity, minFlingVelocity)
+        },
+        decayAnimationSpec = decay,
+        snapAnimationSpec = spring(
+          stiffness = Spring.StiffnessMediumLow,
+          visibilityThreshold = Int.VisibilityThreshold.toFloat()
+        )
+      )
+    }
+  }
+
+  private fun snapOffset(state: PagerState, velocity: Float, minFlingVelocity: Float): Float {
+    val offsets = state.layoutInfo.visiblePagesInfo.map { it.offset.toFloat() }
+    val previous = offsets.filter { it <= 0f }.maxOrNull()
+    val next = offsets.filter { it >= 0f }.minOrNull()
+    if (previous == null || next == null) {
+      return previous ?: next ?: 0f
+    }
+
+    val pageSize = state.layoutInfo.pageSize
+    val isRtlHorizontal =
+      orientationState.value == Orientation.Horizontal &&
+        layoutDirectionState.value == LayoutDirection.Rtl
+    return when {
+      velocity >= minFlingVelocity -> next
+      velocity <= -minFlingVelocity -> previous
+      // The pages can trail the finger, so its distance decides before their position does.
+      (dragDistance % pageSize).absoluteValue > pageSize / 2f ->
+        if ((dragDistance < 0) != isRtlHorizontal) next else previous
+      else -> if (next < -previous) next else previous
     }
   }
 
@@ -902,6 +966,8 @@ class ComposePagerView(context: Context) : FrameLayout(context) {
   private companion object {
     const val DEFAULT_OFFSCREEN_PAGE_LIMIT = -1
     const val DEFAULT_BEYOND_VIEWPORT_PAGE_COUNT = 1
+    // Compose's own threshold between a drag and a fling.
+    val MIN_FLING_VELOCITY = 400.dp
   }
 
   private fun getBeyondViewportPageCount(): Int {
