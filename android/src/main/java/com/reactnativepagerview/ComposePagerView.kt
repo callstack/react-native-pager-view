@@ -106,6 +106,7 @@ class ComposePagerView(context: Context) : FrameLayout(context) {
   private var touchSlop = 0
   private var initialTouchX = 0f
   private var initialTouchY = 0f
+  private var initialPointerId = 0
   private var dragDistance = 0f
   private var isGestureResolved = false
   private var isGestureAcross = false
@@ -191,13 +192,19 @@ class ComposePagerView(context: Context) : FrameLayout(context) {
       MotionEvent.ACTION_DOWN -> {
         initialTouchX = event.rawX
         initialTouchY = event.rawY
+        initialPointerId = event.getPointerId(0)
         dragDistance = 0f
         isGestureResolved = false
       }
       MotionEvent.ACTION_MOVE -> if (!isGestureResolved) resolveGesture(event)
       MotionEvent.ACTION_UP,
       MotionEvent.ACTION_CANCEL -> {
-        if (event.actionMasked == MotionEvent.ACTION_UP) {
+        // Another finger can lift last. Its distance from the first one's DOWN means nothing, so the
+        // pager then settles on the closest page.
+        if (
+          event.actionMasked == MotionEvent.ACTION_UP &&
+            event.getPointerId(0) == initialPointerId
+        ) {
           dragDistance = distanceFromInitialTouch(event)
         }
         if (didStartNativeGesture && event.actionMasked == MotionEvent.ACTION_UP) {
@@ -743,6 +750,7 @@ class ComposePagerView(context: Context) : FrameLayout(context) {
       val minFlingVelocity = with(density) { MIN_FLING_VELOCITY.toPx() }
       snapFlingBehavior(
         snapLayoutInfoProvider = object : SnapLayoutInfoProvider {
+          // A fling moves one page at most, so PagerDefaults has nothing to approach either.
           override fun calculateApproachOffset(velocity: Float, decayOffset: Float) = 0f
 
           override fun calculateSnapOffset(velocity: Float) =
@@ -765,7 +773,7 @@ class ComposePagerView(context: Context) : FrameLayout(context) {
       return previous ?: next ?: 0f
     }
 
-    val pageSize = state.layoutInfo.pageSize
+    val pageStride = state.layoutInfo.pageSize + state.layoutInfo.pageSpacing
     val isRtlHorizontal =
       orientationState.value == Orientation.Horizontal &&
         layoutDirectionState.value == LayoutDirection.Rtl
@@ -773,7 +781,7 @@ class ComposePagerView(context: Context) : FrameLayout(context) {
       velocity >= minFlingVelocity -> next
       velocity <= -minFlingVelocity -> previous
       // The pages can trail the finger, so its distance decides before their position does.
-      (dragDistance % pageSize).absoluteValue > pageSize / 2f ->
+      (dragDistance % pageStride).absoluteValue > pageStride / 2f ->
         if ((dragDistance < 0) != isRtlHorizontal) next else previous
       else -> if (next < -previous) next else previous
     }
